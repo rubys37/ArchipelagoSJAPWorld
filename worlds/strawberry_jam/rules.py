@@ -30,6 +30,7 @@ def set_all_entrance_rules(world: StrawberryJamWorld) -> None:
     overworld_to_top_left_room = world.get_entrance("Overworld to Top Left Room")
     right_room_to_final_boss_room = world.get_entrance("Right Room to Final Boss Room")
 
+
     # Now, let's make some rules!
     # First, let's handle the transition from the overworld to the bottom right room,
     # which requires slashing a bush with the Sword.

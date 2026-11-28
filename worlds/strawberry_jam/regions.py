@@ -1,70 +1,75 @@
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
-
-from BaseClasses import Entrance, Region
+from BaseClasses import Region, Entrance
+from entrance_rando import disconnect_entrance_for_randomization, randomize_entrances, bake_target_group_lookup
+from ..AutoWorld import World
 
 if TYPE_CHECKING:
+    from .maps import Maps, MapData
     from .world import StrawberryJamWorld
 
-# A region is a container for locations ("checks"), which connects to other regions via "Entrance" objects.
-# Many games will model their Regions after physical in-game places, but you can also have more abstract regions.
-# For a location to be in logic, its containing region must be reachable.
-# The Entrances connecting regions can have rules - more on that in rules.py.
-# This makes regions especially useful for traversal logic ("Can the player reach this part of the map?")
 
-# Every location must be inside a region, and you must have at least one region.
-# This is why we create regions first, and then later we create the locations (in locations.py).
+def create_and_connect_regions(world: StrawberryJamWorld, maps: Maps) -> None:
+    regions : dict[str, Region] = create_all_regions(world, maps)
+    connect_initial_regions(world, regions)
 
 
-def create_and_connect_regions(world: StrawberryJamWorld) -> None:
-    create_all_regions(world)
-    connect_regions(world)
-
-
-def create_all_regions(world: StrawberryJamWorld) -> None:
-    # Creating a region is as simple as calling the constructor of the Region class.
+def create_all_regions(world: StrawberryJamWorld, maps: Maps) -> dict[str, Region]:
     overworld = Region("Overworld", world.player, world.multiworld)
-    top_left_room = Region("Top Left Room", world.player, world.multiworld)
-    bottom_right_room = Region("Bottom Right Room", world.player, world.multiworld)
-    right_room = Region("Right Room", world.player, world.multiworld)
-    final_boss_room = Region("Final Boss Room", world.player, world.multiworld)
 
-    # Let's put all these regions in a list.
-    regions = [overworld, top_left_room, bottom_right_room, right_room, final_boss_room]
+    regions = [overworld]
 
-    # Some regions may only exist if the player enables certain options.
-    # In our case, the Hammer locks the top middle chest in its own room if the hammer option is enabled.
-    if world.options.hammer:
-        top_middle_room = Region("Top Middle Room", world.player, world.multiworld)
-        regions.append(top_middle_room)
+    enabled_lobbies = maps.enabled_lobbies.values()
+    enabled_maps = maps.enabled_maps.values()
 
-    # We now need to add these regions to multiworld.regions so that AP knows about their existence.
+    for lobby in enabled_lobbies:
+        regions.append(Region(lobby.name, world.player, world.multiworld))
+    for map_data in enabled_maps:
+        regions.append(get_region_from_map_object(world, map_data))
+
     world.multiworld.regions += regions
 
+    return {i.name: i for i in regions}
 
-def connect_regions(world: StrawberryJamWorld) -> None:
-    # We have regions now, but still need to connect them to each other.
-    # But wait, we no longer have access to the region variables we created in create_all_regions()!
-    # Luckily, once you've submitted your regions to multiworld.regions,
-    # you can get them at any time using world.get_region(...).
-    overworld = world.get_region("Overworld")
-    top_left_room = world.get_region("Top Left Room")
-    bottom_right_room = world.get_region("Bottom Right Room")
-    right_room = world.get_region("Right Room")
-    final_boss_room = world.get_region("Final Boss Room")
 
-    # An even easier way is to use the region.connect helper.
-    overworld.connect(right_room, "Overworld to Right Room")
-    right_room.connect(final_boss_room, "Right Room to Final Boss Room")
+def get_region_from_map_object(world: StrawberryJamWorld, map_data: MapData) -> Region:
+    name = map_data.name
+    return Region(name, world.player, world.multiworld)
 
-    # The region.connect helper even allows adding a rule immediately.
-    # We'll talk more about rule creation in the set_all_rules() function in rules.py.
-    overworld.connect(top_left_room, "Overworld to Top Left Room", lambda state: state.has("Key", world.player))
 
-    # Some Entrances may only exist if the player enables certain options.
-    # In our case, the Hammer locks the top middle chest in its own room if the hammer option is enabled.
-    # In this case, we previously created an extra "Top Middle Room" region that we now need to connect to Overworld.
-    if world.options.hammer:
-        top_middle_room = world.get_region("Top Middle Room")
-        overworld.connect(top_middle_room, "Overworld to Top Middle Room")
+def connect_initial_regions(world: StrawberryJamWorld, regions: dict[str, Region]) -> None:
+    prologue = regions["Prologue"]
+    overworld = regions["Overworld"]
+    prologue.connect(overworld, "RTM from Prologue")
+    overworld.connect(prologue, "Enter Prologue")
+    enabled_lobbies = [region for name, region in regions.items() if "Lobby" in name]
+    for lobby in enabled_lobbies:
+        overworld.connect(lobby, f"Enter {lobby.name}")
+        lobby.connect(overworld, f"RTM from {lobby.name}")
+
+
+def connect_maps_vanilla(world: StrawberryJamWorld, regions: dict[str, Region], maps: Maps) -> list[Entrance]:
+    created_entrances = []
+    for map_data in maps.enabled_maps.values():
+        if map_data.lobby:
+            continue
+        if map_data.name == "Prologue":
+            continue
+        lobby = map_data.connecting_lobby
+        created_entrances += connect_lobby_to_map(world.get_region(lobby), world.get_region(map_data.name))
+    return created_entrances
+
+
+def connect_lobby_to_map(lobby_region: Region, map_region: Region) -> tuple[Entrance, Entrance]:
+    entrance_name = f"{map_region.name} Entrance"
+    exit_name = f"{map_region.name} Exit"
+    to_map = lobby_region.connect(map_region, entrance_name)
+    from_map = map_region.connect(lobby_region, exit_name)
+
+    # we need to turn these to two-way entrances to enable entrance randomization correctly
+    to_map.randomization_type = Entrance.randomization_type.TWO_WAY
+    from_map.randomization_type = Entrance.randomization_type.TWO_WAY
+
+    return to_map, from_map
+

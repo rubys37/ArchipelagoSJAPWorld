@@ -9,18 +9,6 @@ if TYPE_CHECKING:
     from .world import StrawberryJamWorld
 
 
-DEFAULT_ITEM_CLASSIFICATIONS = {
-    "Key": ItemClassification.progression,
-    "Sword": ItemClassification.progression | ItemClassification.useful,  # Items can have multiple classifications.
-    "Shield": ItemClassification.progression,
-    "Hammer": ItemClassification.progression,
-    "Health Upgrade": ItemClassification.useful,
-    "Confetti Cannon": ItemClassification.filler,
-    "Math Trap": ItemClassification.trap,
-}
-
-
-
 class StrawberryJamItem(Item):
     game = "Strawberry Jam"
 
@@ -55,7 +43,7 @@ class StrawberryJamItemData:
 item_file = Path(__file__).parent.resolve() / "data" / "SJArchipelago_Tables - ItemIDs.pickle"
 with open(item_file, "rb") as f:
     item_table = pickle.load(f)
-item_table = {i: StrawberryJamItemData.from_dict(j) for i, j in item_table.items()}
+item_table : dict[str, StrawberryJamItemData] = {i: StrawberryJamItemData.from_dict(j) for i, j in item_table.items()}
 
 
 
@@ -66,18 +54,8 @@ def get_random_filler_item_name(world: StrawberryJamWorld) -> str:
 
 
 def create_item_with_correct_classification(world: StrawberryJamWorld, name: str) -> StrawberryJamItem:
-    # Our world class must have a create_item() function that can create any of our items by name at any time.
-    # So, we make this helper function that creates the item by name with the correct classification.
-    # Note: This function's content could just be the contents of world.create_item in world.py directly,
-    # but it seemed nicer to have it in its own function over here in items.py.
-    classification = DEFAULT_ITEM_CLASSIFICATIONS[name]
-
-    # It is perfectly normal and valid for an item's classification to differ based on the player's options.
-    # In our case, Health Upgrades are only relevant to logic (and thus labeled as "progression") in hard mode.
-    if name == "Health Upgrade" and world.options.hard_mode:
-        classification = ItemClassification.progression
-
-    return StrawberryJamItem(name, classification, ITEM_NAME_TO_ID[name], world.player)
+    item_data = item_table[name]
+    return StrawberryJamItem(name, item_data.classification, item_data.world_id, world.player)
 
 
 # With those two helper functions defined, let's now get to actually creating and submitting our itempool.
