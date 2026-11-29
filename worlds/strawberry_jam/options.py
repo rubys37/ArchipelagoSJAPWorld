@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
+import logging
 
 from Options import Toggle, Choice, Range, OptionGroup, PerGameCommonOptions, OptionSet
 
@@ -33,10 +34,10 @@ class GoalHeartside(Choice):
     default = option_mango_mesa
 
 
-class RequiredHeartsForHeartside(Range):
+# i will add this option in a future version
+# class RequiredHeartsForHeartside(Range):
     """
     Specify the number of hearts to unlock the heartsides.
-    Only heartsides required for goal are locked by lobby hearts. Otherwise, they are locked with progressive difficulty equal to 1 greater than the hardest map in the lobby.
     If this is set higher than the number of maps in the lobby and randomize required hearts is turned off, then this option will be overwritten with the max number of hearts in the lobby.
     Beginner has 21 hearts.
     Intermediate has 18 hearts.
@@ -44,9 +45,24 @@ class RequiredHeartsForHeartside(Range):
     Expert has 29 hearts.
     Grandmaster has 18 hearts.
     """
-    display_name = "Required Hearts To Unlock Heartside"
-    range_start = 5
-    range_end = 50
+    # display_name = "Required Hearts To Unlock Heartside"
+    # range_start = 5
+    # range_end = 50
+
+
+class RequiredHeartsPercentage(Range):
+    """
+    Specify the percentage of hearts you need to acquire.
+    If this is set higher than the 100 and 'randomize required hearts' is turned off, then this option will be overwritten with the max number of hearts in the lobby.
+    Beginner has 21 hearts.
+    Intermediate has 18 hearts.
+    Advanced has 25 hearts.
+    Expert has 29 hearts.
+    Grandmaster has 18 hearts.
+    """
+    display_name = "Required Hearts Percentage"
+    range_start = 50
+    range_end = 200
 
 
 class RandomizeRequiredHearts(Toggle):
@@ -85,6 +101,7 @@ class ExcludeMaps(OptionSet):
                   'Advanced Gym', 'Sands of Time', 'Jellyfish Sanctum', 'Toggle Theory', 'Slime Time', 'Superstructure', 'Lethal Laser Laboratory', 'Starry Ruins', 'The Tower (XVI)', 'Starlight Station', 'Tectonic Trenches', 'Golden Dawn', 'Dusk City', 'Forest Rush', 'Synapse', 'Undergrowth', 'Lost Woods', 'Attack of the Clone', 'The Lab', "Belated Valentine's Day", 'Thinking With Portals', 'Bee Berserk', "Java's Crypt", 'Rightside-Down Cavern', 'Call of the Void', 'Raindrops on Roses', 'Mango Mesa',
                   'Expert Gym', 'A Change in Direction', 'Flying Battery', 'Skyline Usurper', 'Chromatic Complex', 'Fortress Fall', 'The Core Problem', 'Psychokinetic', "Garden of Khu'tara", 'Overgrown Linn', 'Clockwork', 'Plasma Reactor', 'Narrow Hollow', 'Hydroshock', 'Floating Point', 'Storm Runner', 'Summit Down-Side', 'Time Trouble', 'Subway Neon', 'Hypnagogia', 'Meaningless Contraptions', 'Ethereal Ascension', 'Vinculum', 'Golden Alleyway', 'Mosaic Garden', 'System.InvalidMapException', 'Lunar Pagoda', 'Caper Cavortion', 'Madeline: The Bubble', 'Polaris', 'Starfruit Supernova',
                   'Grandmaster Gym', 'Superluminary', 'Belly of the Beast', 'World Abyss', 'Cycle Madness B-Side', 'Stellar Odyssey', '74', 'Shattersong', 'Ivory', 'summit', 'Pinball Purgatory', 'Cave of the Crimson Sky', 'The Solar Express', 'Flipside Cliffside', 'Lava Layer', 'kevintechspam.bin', 'Nelumbo', 'Drifting Deep', 'Fractured Iridescence', 'Passionfruit Pantheon'}
+
 
 class ExcludeDifficulties(OptionSet):
     """
@@ -214,7 +231,7 @@ class SilverSanity(Choice):
 class StrawberryJamOptions(PerGameCommonOptions):
     goal_condition: GoalCondition
     goal_heartside: GoalHeartside
-    required_hearts_for_heartside : RequiredHeartsForHeartside
+    required_heart_percentage: RequiredHeartsPercentage
     randomize_required_hearts: RandomizeRequiredHearts
     lobbies: Lobbies
     exclude_maps: ExcludeMaps
@@ -229,7 +246,7 @@ class StrawberryJamOptions(PerGameCommonOptions):
 option_groups = [
     OptionGroup(
         "Goal Condition",
-        [GoalCondition, GoalHeartside, RequiredHeartsForHeartside, RandomizeRequiredHearts],
+        [GoalCondition, GoalHeartside, RequiredHeartsPercentage, RandomizeRequiredHearts],
     ),
     OptionGroup(
         "Maps",
@@ -240,3 +257,11 @@ option_groups = [
         [RandomizeVanillaItems, CatSanity, GymSanity, SilverSanity]
     )
 ]
+
+
+def check_options(options: StrawberryJamOptions):
+    if options.required_heart_percentage.value > 100 and not options.randomize_required_hearts.value:
+        logging.warning("Strawberry Jam: Required Heart Percentage set above 100 without randomizing required hearts. "
+                        "Setting required hearts percentage to 100...")
+        options.randomize_required_hearts.value = 100
+

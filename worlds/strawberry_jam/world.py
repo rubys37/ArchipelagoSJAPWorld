@@ -8,6 +8,10 @@ from . import options as strawberry_jam_options
 
 if TYPE_CHECKING:
     from BaseClasses import Region
+    from .maps import MapData
+    from .regions import MapEntranceData
+    from .locations import LocationData
+
 
 
 class StrawberryJamWorld(World):
@@ -20,36 +24,48 @@ class StrawberryJamWorld(World):
     options_dataclass = strawberry_jam_options.StrawberryJamOptions
     options: strawberry_jam_options.StrawberryJamOptions
 
-    location_name_to_id = locations.LOCATION_NAME_TO_ID
-    item_name_to_id = items.item_table
+    location_name_to_id = {i.name: i.world_id for i in locations.location_table.values()}
+    item_name_to_id = {i.name: i.world_id for i in items.item_table.values()}
 
     origin_region_name = "Prologue"
 
 
     full_map_data = maps.Maps()
-    entrance_data = []
+    map_entrance_data: dict[MapData, MapEntranceData]
+    required_hearts_dict: dict[MapData, int]
+    added_locations: dict[str, LocationData]
 
     def generate_early(self) -> None:
-        # the only thing that we need to do here is use options to generate the available maps.
+        strawberry_jam_options.check_options(self.options)
+        # we need to check options and set enabled maps
         self.full_map_data.set_enabled(self)
 
 
     def create_regions(self) -> None:
-        regions_dict: dict[str, Region] = regions.create_all_regions(self)
-        regions.create_and_connect_regions(self)
-        locations.create_all_locations(self)
-
-
-    def set_rules(self) -> None:
-        rules.set_all_rules(self)
-
-
-    def connect_regions(self) -> None:
-
+        regions.create_all_regions(self)
+        regions.connect_initial_regions(self)
+        self.map_entrance_data = regions.connect_maps_vanilla(self)
+        self.added_locations = locations.create_regular_locations(self)
 
 
     def create_items(self) -> None:
-        items.create_all_items(self)
+        pass
+
+
+    def set_rules(self) -> None:
+        self.required_hearts_dict = rules.set_required_hearts(self)
+        rules.set_all_rules(self)
+
+
+    def connect_entrances(self) -> None:
+        if self.options.map_rando.value <= self.options.map_rando.option_none:
+            return
+        map_entrance_data = list(self.map_entrance_data.values())
+        regions.er_handler(self, map_entrance_data)
+
+
+    def pre_fill(self) -> None:
+        pass
 
 
     # Our world class must also have a create_item function that can create any one of our items by name at any time.

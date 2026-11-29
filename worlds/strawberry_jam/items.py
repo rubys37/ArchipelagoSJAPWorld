@@ -14,14 +14,14 @@ class StrawberryJamItem(Item):
 
 
 @dataclass(frozen=True)
-class StrawberryJamItemData:
+class ItemData:
     name: str
-    item_group: str
     world_id: int
     classification: ItemClassification
+    vanilla: bool
 
     @classmethod
-    def from_dict(cls, data: dict) -> StrawberryJamItemData:
+    def from_dict(cls, data: dict) -> ItemData:
         classification_str = data["classification"]
         match classification_str:
             case "Progression":
@@ -35,7 +35,10 @@ class StrawberryJamItemData:
             case _:
                 classification = ItemClassification.filler
 
-        return StrawberryJamItemData(name=data["Item Enum Name"], item_group=data["Item Group"], world_id = data["APWorld Item ID"], classification=classification)
+        return ItemData(name=data["Item Name"],
+                        world_id=data["APWorld ID"],
+                        classification=classification,
+                        vanilla=data["Vanilla"])
 
 
 
@@ -43,7 +46,7 @@ class StrawberryJamItemData:
 item_file = Path(__file__).parent.resolve() / "data" / "SJArchipelago_Tables - ItemIDs.pickle"
 with open(item_file, "rb") as f:
     item_table = pickle.load(f)
-item_table : dict[str, StrawberryJamItemData] = {i: StrawberryJamItemData.from_dict(j) for i, j in item_table.items()}
+item_table : dict[str, ItemData] = {i: ItemData.from_dict(j) for i, j in item_table.items()}
 
 
 
@@ -59,7 +62,17 @@ def create_item_with_correct_classification(world: StrawberryJamWorld, name: str
 
 
 # With those two helper functions defined, let's now get to actually creating and submitting our itempool.
-def create_all_items(world: StrawberryJamWorld) -> None:
+def create_all_items(world: StrawberryJamWorld) -> dict[str, ItemData]:
+    logic_items = set()
+    for location in world.added_locations.values():
+        if location.logic:
+            logic_items.update(set(location.logic))
+
+
+    for item_name in logic_items:
+        item_data = item_table[item_name]
+
+
     # This is the function in which we will create all the items that this world submits to the multiworld item pool.
     # There must be exactly as many items as there are locations.
     # In our case, there are either six or seven locations.

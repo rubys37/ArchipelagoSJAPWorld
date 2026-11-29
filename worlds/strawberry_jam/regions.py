@@ -10,6 +10,7 @@ from entrance_rando import disconnect_entrance_for_randomization, randomize_entr
 if TYPE_CHECKING:
     from .maps import Maps, MapData
     from .world import StrawberryJamWorld
+    from entrance_rando import ERPlacementState
 
 
 class EntranceGroup(Enum):
@@ -18,14 +19,18 @@ class EntranceGroup(Enum):
 
 
 @dataclass
-class EntranceData:
+class MapEntranceData:
     randomize: bool
     entrance_in: Entrance
     entrance_out: Entrance
     map_data: MapData | None = None  # this is used only in the case of entrances and exits into main maps.
 
     @classmethod
-    def connect_regions(cls, lobby_region: Region, map_region: Region):
+    def connect_map_data(cls, world: StrawberryJamWorld, map_data: MapData) -> MapEntranceData:
+        lobby = map_data.connecting_lobby
+        lobby_region = world.get_region(lobby)
+        map_region = world.get_region(map_data.name)
+
         entrance_name = f"{map_region.name} Entrance"
         exit_name = f"{map_region.name} Exit"
         to_map = lobby_region.connect(map_region, entrance_name)
@@ -39,7 +44,30 @@ class EntranceData:
         to_map.randomization_group = EntranceGroup.TO_MAP.value
         from_map.randomization_group = EntranceGroup.TO_LOBBY.value
 
-        cls()
+        # check randomization type to see if we need to randomize these entrances.
+        map_rando = world.options.map_rando
+        map_rando_type = map_rando.value
+
+        # this is just to handle the multivalue options essentially.
+        map_rando_dict = {map_rando.option_none: None,
+                          map_rando.option_main_maps: [map_rando.option_main_maps],
+                          map_rando.option_gyms: [map_rando.option_main_maps, map_rando.option_gyms],
+                          map_rando.option_heartsides: [map_rando.option_main_maps, map_rando.option_heartsides],
+                          map_rando.option_gyms_heartsides: [map_rando.option_main_maps, map_rando.option_gyms, map_rando.option_heartsides]}
+        map_rando_types = map_rando_dict[map_rando_type]
+
+        if not map_rando_types:
+            randomize = False
+        elif map_data.main_map and map_rando.option_main_maps in map_rando_types:
+            randomize = True
+        elif map_data.gym and map_rando.option_gyms in map_rando_types:
+            randomize = True
+        elif map_data.heartside and map_rando.option_heartsides in map_rando_type:
+            randomize = True
+        else:
+            randomize = False
+
+        return cls(randomize=randomize, entrance_in=to_map, entrance_out=from_map, map_data=map_data)
 
 
 def create_all_regions(world: StrawberryJamWorld) -> dict[str, Region]:
@@ -74,6 +102,7 @@ def connect_initial_regions(world: StrawberryJamWorld) -> None:
     prologue_exit.randomization_group = 0  # this is set by default, but its okay, i want to be verbose
     prologue_entrance.randomization_group = 0  # this is important because group 0 entrances are not randomized.
 
+    # create lobby regions
     enabled_lobbies = [region for region in world.get_regions() if "Lobby" in region.name]
     for lobby in enabled_lobbies:
         lobby_enter = overworld.connect(lobby, f"{lobby.name} Entrance")
@@ -84,70 +113,31 @@ def connect_initial_regions(world: StrawberryJamWorld) -> None:
         lobby_exit.randomization_type = Entrance.randomization_type.TWO_WAY
 
 
-def connect_maps_vanilla(world: StrawberryJamWorld) -> dict[str, tuple[Entrance, Entrance]]:
+def connect_maps_vanilla(world: StrawberryJamWorld) -> dict[MapData, MapEntranceData]:
     created_entrances = dict()
     for map_name, map_data in world.full_map_data.enabled_maps.items():
         if map_data.lobby:
             continue
         if map_name == "Prologue":
             continue
-        lobby = map_data.connecting_lobby
-        created_entrances[map_name] = connect_lobby_to_map(world.get_region(lobby), world.get_region(lobby))
+        created_entrances[map_data] = MapEntranceData.connect_map_data(world, map_data)
     return created_entrances
 
 
-def connect_lobby_to_map(lobby_region: Region, map_region: Region) -> tuple[Entrance, Entrance]:
-    entrance_name = f"{map_region.name} Entrance"
-    exit_name = f"{map_region.name} Exit"
-    to_map = lobby_region.connect(map_region, entrance_name)
-    from_map = map_region.connect(lobby_region, exit_name)
-
-    # we need to turn these to two-way entrances to enable entrance randomization correctly
-    to_map.randomization_type = Entrance.randomization_type.TWO_WAY
-    from_map.randomization_type = Entrance.randomization_type.TWO_WAY
-
-    # these group specify what entrances can be replaced by other entrances.
-    to_map.randomization_group = EntranceGroup.TO_MAP.value
-    from_map.randomization_group = EntranceGroup.TO_LOBBY.value
-
-    return to_map, from_map
+def er_handler(world: StrawberryJamWorld, entrances_data: list[MapEntranceData]) -> ERPlacementState:
+    disconnect_entrances_for_randomization(entrances_data)
 
 
-def filter_entrances_to_disconnect(world: StrawberryJamWorld, entrances: dict[str, tuple[Entrance, Entrance]]):
-    map_data = world.full_map_data.map_data
-    option = world.options.map_rando
-    map_rando_choice = option.value
-    entrances_to_randomize = list()
-
-    randomize_heartsides = False
-    randomize_gyms = False
-    match map_rando_choice:
-        case option.option_none:
-            return None
-        case option.option_main_maps:
-            pass  # already handled. its assumed that maps will be randomized if this is called. else, it will return.
-        case option.option_gyms:
-            randomize_gyms = True
-        case option.option_heartsides:
-            randomize_heartsides = True
-        case option.option_gyms_heartsides:
-            randomize_heartsides = True
-            randomize_gyms = True
-
-    for map_name, entrance in entrances:
-        data = map_data[map_name]
-        if data.heartside and randomize_heartsides:
-            entrances_to_randomize.extend(entrance)
-            continue
-        if data.gym and randomize_gyms:
-            entrances_to_randomize.extend(entrances)
-            continue
-        entrances_to_randomize.extend(entrances)
-
-    return entrances_to_randomize
+    # taken from the docs page about entrance randomization
+    def randomize_within_same_group(group: int) -> list[int]:
+        return [group]
+    identity_group_lookup = bake_target_group_lookup(world, randomize_within_same_group)
+    return randomize_entrances(world, True, identity_group_lookup)
 
 
-def disconnect_entrances_for_randomization(entrances: list[Entrance]):
-    for entrance in entrances:
-        disconnect_entrance_for_randomization(entrance)
+def disconnect_entrances_for_randomization(entrances_data: list[MapEntranceData]):
+    for entrance_datum in entrances_data:
+        if entrance_datum.randomize:
+            disconnect_entrance_for_randomization(entrance_datum.entrance_in)
+            disconnect_entrance_for_randomization(entrance_datum.entrance_out)
 
