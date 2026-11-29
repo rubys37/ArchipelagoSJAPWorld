@@ -1,10 +1,13 @@
 from collections.abc import Mapping
-from typing import Any
+from typing import Any, TYPE_CHECKING
 
 from worlds.AutoWorld import World
 
-from . import items, locations, regions, rules, web_world
-from . import options as strawberryjam_options
+from . import items, locations, regions, rules, maps
+from . import options as strawberry_jam_options
+
+if TYPE_CHECKING:
+    from BaseClasses import Region
 
 
 class StrawberryJamWorld(World):
@@ -14,35 +17,44 @@ class StrawberryJamWorld(World):
 
     game = "Strawberry Jam"
 
-    options_dataclass = strawberryjam_options.APQuestOptions
-    options: strawberryjam_options.APQuestOptions
+    options_dataclass = strawberry_jam_options.StrawberryJamWorld
+    options: strawberry_jam_options.StrawberryJamWorld
 
-    # Our world class must have a static location_name_to_id and item_name_to_id defined.
-    # We define these in regions.py and items.py respectively, so we just set them here.
     location_name_to_id = locations.LOCATION_NAME_TO_ID
     item_name_to_id = items.item_table
 
-    # There is always one region that the generator starts from & assumes you can always go back to.
-    # This defaults to "Menu", but you can change it by overriding origin_region_name.
     origin_region_name = "Prologue"
 
-    # Our world class must have certain functions ("steps") that get called during generation.
-    # The main ones are: create_regions, set_rules, create_items.
-    # For better structure and readability, we put each of these in their own file.
+
+    playable_map_data = maps.Maps()
+    def generate_early(self) -> None:
+        # the only thing that we need to do here is use options to generate the available maps.
+        self.playable_map_data.set_enabled_maps(self)
+
+
     def create_regions(self) -> None:
+        regions_dict: dict[str, Region] = regions.create_all_regions(self)
         regions.create_and_connect_regions(self)
         locations.create_all_locations(self)
+
 
     def set_rules(self) -> None:
         rules.set_all_rules(self)
 
+
+    def connect_regions(self) -> None:
+
+
+
     def create_items(self) -> None:
         items.create_all_items(self)
 
+
     # Our world class must also have a create_item function that can create any one of our items by name at any time.
     # We also put this in a different file, the same one that create_items is in.
-    def create_item(self, name: str) -> items.APQuestItem:
+    def create_item(self, name: str) -> items.StrawberryJamItem:
         return items.create_item_with_correct_classification(self, name)
+
 
     # For features such as item links and panic-method start inventory, AP may ask your world to create extra filler.
     # The way it does this is by calling get_filler_item_name.
@@ -51,6 +63,7 @@ class StrawberryJamWorld(World):
     # In our case, we defined a function called get_random_filler_item_name for this purpose in our items.py.
     def get_filler_item_name(self) -> str:
         return items.get_random_filler_item_name(self)
+
 
     # There may be data that the game client will need to modify the behavior of the game.
     # This is what slot_data exists for. Upon every client connection, the slot's slot_data is sent to the client.

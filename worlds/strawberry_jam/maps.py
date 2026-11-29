@@ -96,7 +96,7 @@ class Maps:
         map_ids_path = Path(__file__).parent.resolve() / "data" / "SJArchiepalgoTables - MapIDs.pickle"
         with open(map_ids_path, 'rb') as file:
             map_data = pickle.load(file)
-        self._map_data = {i: MapData.from_dict(j) for i, j in map_data.items()}
+        self.map_data = {i: MapData.from_dict(j) for i, j in map_data.items()}
 
         self._set_enabled_maps_ran = False
 
@@ -139,7 +139,7 @@ class Maps:
         difficulties_to_exclude.update({self.difficulty_color_to_int[i] for i in options.exclude_difficulties.value})
 
         # then, convert the difficulties to maps.
-        for mapdata in self._map_data.values():
+        for mapdata in self.map_data.values():
             if not mapdata.heartside:
                 if mapdata.difficulty in difficulties_to_exclude:
                     maps_to_exclude.append(mapdata)
@@ -151,7 +151,7 @@ class Maps:
 
         # exclude maps based on lobbies and difficulties
         excluded_sids = {i.SID for i in maps_to_exclude}
-        enabled_maps = [i for i in self._map_data.values() if i.SID not in excluded_sids]
+        enabled_maps = [i for i in self.map_data.values() if i.SID not in excluded_sids]
 
         # exclude maps based on exclude maps option
         option_map_exclusion_set = options.exclude_maps.value
@@ -172,7 +172,7 @@ class Maps:
         lobbies = set()
         for difficulty in self.enabled_difficulties:
             lobbies.add(self.difficulty_to_lobby[difficulty])
-        lobbies_data = [self._map_data[i] for i in lobbies]
+        lobbies_data = [self.map_data[i] for i in lobbies]
         self._enabled_lobbies = {i.name: i for i in lobbies_data}
 
         self._enabled_maps = {i.name: i for i in enabled_maps}
