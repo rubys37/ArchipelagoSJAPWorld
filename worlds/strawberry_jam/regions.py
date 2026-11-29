@@ -20,16 +20,31 @@ class EntranceGroup(Enum):
 @dataclass
 class EntranceData:
     randomize: bool
-    group: EntranceGroup
-    entrance: Entrance
-    coupled_entrance: Entrance
-    map_data: MapData | None = None # this is used only in the case of entrances and exits into main maps.
-    entrance_type: Entrance.randomization_type = Entrance.randomization_type.TWO_WAY
+    entrance_in: Entrance
+    entrance_out: Entrance
+    map_data: MapData | None = None  # this is used only in the case of entrances and exits into main maps.
+
+    @classmethod
+    def connect_regions(cls, lobby_region: Region, map_region: Region):
+        entrance_name = f"{map_region.name} Entrance"
+        exit_name = f"{map_region.name} Exit"
+        to_map = lobby_region.connect(map_region, entrance_name)
+        from_map = map_region.connect(lobby_region, exit_name)
+
+        # we need to turn these to two-way entrances to enable entrance randomization correctly
+        to_map.randomization_type = Entrance.randomization_type.TWO_WAY
+        from_map.randomization_type = Entrance.randomization_type.TWO_WAY
+
+        # these group specify what entrances can be replaced by other entrances.
+        to_map.randomization_group = EntranceGroup.TO_MAP.value
+        from_map.randomization_group = EntranceGroup.TO_LOBBY.value
+
+        cls()
 
 
 def create_all_regions(world: StrawberryJamWorld) -> dict[str, Region]:
     overworld = Region("Overworld", world.player, world.multiworld)
-    maps = world.playable_map_data
+    maps = world.full_map_data
 
     regions = [overworld]
 
@@ -71,7 +86,7 @@ def connect_initial_regions(world: StrawberryJamWorld) -> None:
 
 def connect_maps_vanilla(world: StrawberryJamWorld) -> dict[str, tuple[Entrance, Entrance]]:
     created_entrances = dict()
-    for map_name, map_data in world.playable_map_data.enabled_maps.items():
+    for map_name, map_data in world.full_map_data.enabled_maps.items():
         if map_data.lobby:
             continue
         if map_name == "Prologue":
@@ -99,7 +114,7 @@ def connect_lobby_to_map(lobby_region: Region, map_region: Region) -> tuple[Entr
 
 
 def filter_entrances_to_disconnect(world: StrawberryJamWorld, entrances: dict[str, tuple[Entrance, Entrance]]):
-    map_data = world.playable_map_data.map_data
+    map_data = world.full_map_data.map_data
     option = world.options.map_rando
     map_rando_choice = option.value
     entrances_to_randomize = list()

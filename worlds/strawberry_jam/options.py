@@ -2,8 +2,6 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from Options import Toggle, Choice, Range, OptionGroup, PerGameCommonOptions, OptionSet
-import pickle
-from pathlib import Path
 
 if TYPE_CHECKING:
     from .world import StrawberryJamWorld
@@ -165,7 +163,7 @@ class CatSanity(Choice):
     mrrrowww - Add ALL cats!!!! Includes both Call of the Void, Summit Down-Side, and both Ivory Cats.
     WARNING: mrrrrp is INCREDIBLY difficult. ONLY use this setting if you have gotten these cats before.
     """
-    display_name = "Cat Sanity"
+    display_name = "Catsanity"
     option_none = 0
     option_standard = 1
     option_grandmaster = 2
@@ -178,7 +176,7 @@ class GymSanity(Toggle):
     Whether to enable gym locations for enabled lobbies.
     There is a bug in the client that messes with dream blocks. If a location says is not in logic, then dont do it for the gym rooms.
     """
-    display_name = "Gym Sanity"
+    display_name = "Gymsanity"
 
 
 class SilverSanity(Choice):
@@ -191,7 +189,7 @@ class SilverSanity(Choice):
     Expert[Green/Yellow/Red]
     Grandmaster[Green/Yellow/Red/CrackedRed]
     """
-    display_name = "Silver Sanity"
+    display_name = "Silversanity"
     option_none = 0
     option_beginner_green = 1
     option_beginner_yellow = 2

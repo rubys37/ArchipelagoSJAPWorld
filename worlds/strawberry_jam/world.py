@@ -17,8 +17,8 @@ class StrawberryJamWorld(World):
 
     game = "Strawberry Jam"
 
-    options_dataclass = strawberry_jam_options.StrawberryJamWorld
-    options: strawberry_jam_options.StrawberryJamWorld
+    options_dataclass = strawberry_jam_options.StrawberryJamOptions
+    options: strawberry_jam_options.StrawberryJamOptions
 
     location_name_to_id = locations.LOCATION_NAME_TO_ID
     item_name_to_id = items.item_table
@@ -26,10 +26,12 @@ class StrawberryJamWorld(World):
     origin_region_name = "Prologue"
 
 
-    playable_map_data = maps.Maps()
+    full_map_data = maps.Maps()
+    entrance_data = []
+
     def generate_early(self) -> None:
         # the only thing that we need to do here is use options to generate the available maps.
-        self.playable_map_data.set_enabled_maps(self)
+        self.full_map_data.set_enabled(self)
 
 
     def create_regions(self) -> None:
