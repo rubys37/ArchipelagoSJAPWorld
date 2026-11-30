@@ -26,7 +26,7 @@ class MapEntranceData:
     map_data: MapData | None = None  # this is used only in the case of entrances and exits into main maps.
 
     @classmethod
-    def connect_map_data(cls, world: StrawberryJamWorld, map_data: MapData) -> MapEntranceData:
+    def connect_map_data(cls, world: "StrawberryJamWorld", map_data: MapData) -> MapEntranceData:
         lobby = map_data.connecting_lobby
         lobby_region = world.get_region(lobby)
         map_region = world.get_region(map_data.name)
@@ -70,7 +70,7 @@ class MapEntranceData:
         return cls(randomize=randomize, entrance_in=to_map, entrance_out=from_map, map_data=map_data)
 
 
-def create_all_regions(world: StrawberryJamWorld) -> dict[str, Region]:
+def create_all_regions(world: "StrawberryJamWorld") -> dict[str, Region]:
     overworld = Region("Overworld", world.player, world.multiworld)
     maps = world.full_map_data
 
@@ -88,12 +88,12 @@ def create_all_regions(world: StrawberryJamWorld) -> dict[str, Region]:
     return {i.name: i for i in regions}
 
 
-def get_region_from_map_object(world: StrawberryJamWorld, map_data: MapData) -> Region:
+def get_region_from_map_object(world: "StrawberryJamWorld", map_data: MapData) -> Region:
     name = map_data.name
     return Region(name, world.player, world.multiworld)
 
 
-def connect_initial_regions(world: StrawberryJamWorld) -> None:
+def connect_initial_regions(world: "StrawberryJamWorld") -> None:
     regions_dict = world.get_region
     prologue = regions_dict("Prologue")
     overworld = regions_dict("Overworld")
@@ -113,7 +113,7 @@ def connect_initial_regions(world: StrawberryJamWorld) -> None:
         lobby_exit.randomization_type = Entrance.randomization_type.TWO_WAY
 
 
-def connect_maps_vanilla(world: StrawberryJamWorld) -> dict[MapData, MapEntranceData]:
+def connect_maps_vanilla(world: "StrawberryJamWorld") -> dict[MapData, MapEntranceData]:
     created_entrances = dict()
     for map_name, map_data in world.full_map_data.enabled_maps.items():
         if map_data.lobby:
@@ -124,7 +124,7 @@ def connect_maps_vanilla(world: StrawberryJamWorld) -> dict[MapData, MapEntrance
     return created_entrances
 
 
-def er_handler(world: StrawberryJamWorld, entrances_data: list[MapEntranceData]) -> ERPlacementState:
+def er_handler(world: "StrawberryJamWorld", entrances_data: list[MapEntranceData]) -> ERPlacementState:
     disconnect_entrances_for_randomization(entrances_data)
 
 

@@ -30,7 +30,7 @@ class MapData:
 
     @classmethod
     def from_dict(cls, data: dict):
-        sid = data["Map File Name"]
+        sid = data["Map SID"]
         name = data["Stylized Map Name"]
         difficulty = data["Difficulty"]
         difficulty_name = data["Difficulty Color"]
@@ -96,6 +96,14 @@ class Maps:
         "Grandmaster Lobby": 16,
     }
 
+    HEARTSIDE_NAME_TO_HEART_NAME = {
+        "Beginner Heartside": "Beginner Heart",
+        "Intermediate Heartside": "Intermediate Heart",
+        "Advanced Heartside": "Advanced Heart",
+        "Expert Heartside": "Expert Heart",
+        "Grandmaster Heartside": "Grandmaster Heart"
+    }
+
     DEFAULT_REQUIRED_HEARTS_FOR_HEARTSIDE = {
         "Beginner Heartside": 21,
         "Intermediate Heartside": 18,
@@ -112,7 +120,7 @@ class Maps:
         self._enabled_heartsides: set[MapData]
 
         # load maps
-        map_ids_path = Path(__file__).parent.resolve() / "data" / "SJArchiepalgoTables - MapIDs.pickle"
+        map_ids_path = Path(__file__).parent.resolve() / "data" / "SJArchipelago_Tables - MapIDs.pickle"
         with open(map_ids_path, 'rb') as file:
             map_data = pickle.load(file)
         self.map_data = {i: MapData.from_dict(j) for i, j in map_data.items()}
@@ -144,7 +152,7 @@ class Maps:
         return {i.name: i for i in self._enabled_heartsides}
 
 
-    def set_enabled(self, world: StrawberryJamWorld):
+    def set_enabled(self, world: "StrawberryJamWorld"):
         # this function is called in generate early. this needs to handle all of the map setup. here's what it does!
         # takes the list of enabled lobbies and inverts it to excluded lobbies.
         # takes a set of lobby names and converts them to difficulties to exclude.
@@ -190,9 +198,6 @@ class Maps:
         # set _enabled_lobbies
         self._enabled_lobbies = {self.map_data[i] for i in enabled_lobbies}
 
-        # checks
-        self._check_enabled_maps_heartsides(world, enabled_maps)
-
         self._set_enabled_maps_ran = True
 
     def _enabled_lobbies_to_excluded_difficulties(self, enabled_lobbies: set[str]):
@@ -230,15 +235,4 @@ class Maps:
         enabled_difficulties = [i.difficulty for i in enabled_maps if not i.heartside]
         enabled_difficulties.sort()
         return enabled_difficulties
-
-    def _check_enabled_maps_heartsides(self, world: StrawberryJamWorld, enabled_maps: set[MapData]):
-        options = world.options
-        enabled_heartsides = [i for i in enabled_maps if i.heartside]
-        if len(enabled_heartsides) < 1 and (
-            options.goal_condition.value == options.goal_condition.option_all_heartsides or
-            options.goal_condition.value == options.goal_condition.option_final_heartside):
-            raise OptionError("No enabled heartsides found. The goal set requires at least one enabled heartside.")
-
-        if len(enabled_maps) < 1:
-            raise OptionError("No enabled maps found.")
 

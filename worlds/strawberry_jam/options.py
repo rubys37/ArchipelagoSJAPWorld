@@ -2,7 +2,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 import logging
 
-from Options import Toggle, Choice, Range, OptionGroup, PerGameCommonOptions, OptionSet
+from Options import Toggle, Choice, Range, OptionGroup, PerGameCommonOptions, OptionSet, OptionError
 
 if TYPE_CHECKING:
     from .world import StrawberryJamWorld
@@ -59,6 +59,7 @@ class RequiredHeartsPercentage(Range):
     Advanced has 25 hearts.
     Expert has 29 hearts.
     Grandmaster has 18 hearts.
+    These numbers are the baseline. The actual required hearts is the number of maps in the lobby that you have enabled.
     """
     display_name = "Required Hearts Percentage"
     range_start = 50
@@ -259,9 +260,22 @@ option_groups = [
 ]
 
 
-def check_options(options: StrawberryJamOptions):
+def check_options(world: "StrawberryJamWorld"):
+    options = world.options
     if options.required_heart_percentage.value > 100 and not options.randomize_required_hearts.value:
         logging.warning("Strawberry Jam: Required Heart Percentage set above 100 without randomizing required hearts. "
                         "Setting required hearts percentage to 100...")
         options.randomize_required_hearts.value = 100
+
+    map_data = world.full_map_data
+    enabled_heartsides = [i for i in map_data.enabled_maps.values() if i.heartside]
+    if len(enabled_heartsides) < 1 and (
+            options.goal_condition.value == options.goal_condition.option_all_heartsides or
+            options.goal_condition.value == options.goal_condition.option_final_heartside):
+        raise OptionError("No enabled heartsides found. The goal set requires at least one enabled heartside.")
+
+    if len(map_data.enabled_maps) < 1:
+        raise OptionError("No enabled maps found.")
+
+    # TODO: add more options checks here. i cant be bothered rn.
 

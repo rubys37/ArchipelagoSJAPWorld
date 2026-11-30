@@ -31,13 +31,14 @@ class StrawberryJamWorld(World):
 
 
     full_map_data = maps.Maps()
-    map_entrance_data: dict[MapData, MapEntranceData]
-    required_hearts_dict: dict[MapData, int]
-    added_locations: dict[str, LocationData]
+    map_entrance_data: dict["MapData", "MapEntranceData"]
+    required_hearts_dict: dict["MapData", int]
+    added_locations: dict[str, "LocationData"]
 
     def generate_early(self) -> None:
-        strawberry_jam_options.check_options(self.options)
-        # we need to check options and set enabled maps
+        # i know this is bad but like, writing more code will come later. ill just code something that works right now.
+        self.full_map_data.set_enabled(self)
+        strawberry_jam_options.check_options(self)
         self.full_map_data.set_enabled(self)
 
 
@@ -65,6 +66,9 @@ class StrawberryJamWorld(World):
 
 
     def pre_fill(self) -> None:
+        # this only sets required hearts at vanilla locations if enabled.
+        if self.options.randomize_required_hearts:
+            pass
         pass
 
 

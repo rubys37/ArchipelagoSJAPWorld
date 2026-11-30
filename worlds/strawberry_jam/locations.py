@@ -28,10 +28,10 @@ class LocationData:
 
     @classmethod
     def from_dict(cls, data: dict) -> LocationData:
-        return LocationData(name=data["Item Enum Name"],
-                            SID=data["Entity ID"],
+        return LocationData(name=data["Human Readable Name"],
+                            SID=data["Location ID"],
                             map_name=data["Map Name"],
-                            world_id=data["APWorld Item ID"],
+                            world_id=data["APWorld Location ID"],
                             berry=data["Berry"],
                             clear=data["Clear"],
                             silver=data["Silver"],
@@ -61,12 +61,12 @@ def get_location_names_with_ids(location_names: list[str]) -> dict[str, int | No
     return {location_name: location_table[location_name].world_id for location_name in location_names}
 
 
-def create_all_locations(world: StrawberryJamWorld) -> None:
+def create_all_locations(world: "StrawberryJamWorld") -> None:
     create_regular_locations(world)
     create_events(world)
 
 
-def create_regular_locations(world: StrawberryJamWorld) -> dict[str, LocationData]:
+def create_regular_locations(world: "StrawberryJamWorld") -> dict[str, LocationData]:
     # first, we iterate through locations and add enabled locations to a dictionary mapping region name to that list
 
     location_types = ["berry", "clear"]
@@ -114,6 +114,6 @@ def create_regular_locations(world: StrawberryJamWorld) -> dict[str, LocationDat
     return locations_added
 
 
-def create_events(world: StrawberryJamWorld) -> None:
+def create_events(world: "StrawberryJamWorld") -> None:
     # i dont even know if i need these yet.
     pass
