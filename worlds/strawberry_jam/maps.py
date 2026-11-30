@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 import pickle
-from pathlib import Path
+import pkgutil
 from typing import TYPE_CHECKING
 from Options import OptionError
 if TYPE_CHECKING:
@@ -63,11 +63,11 @@ class Maps:
     }
 
     LOBBY_TO_DIFFICULTY = {
-        "Beginner": [1, 2, 3],
-        "Intermediate": [4, 5, 6],
-        "Advanced": [7, 8, 9],
-        "Expert": [10, 11, 12],
-        "Grandmaster": [13, 14, 15, 16],
+        "Beginner Lobby": [1, 2, 3],
+        "Intermediate Lobby": [4, 5, 6],
+        "Advanced Lobby": [7, 8, 9],
+        "Expert Lobby": [10, 11, 12],
+        "Grandmaster Lobby": [13, 14, 15, 16],
     }
 
     DIFFICULTY_TO_LOBBY = {
@@ -97,19 +97,19 @@ class Maps:
     }
 
     HEARTSIDE_NAME_TO_HEART_NAME = {
-        "Beginner Heartside": "Beginner Heart",
-        "Intermediate Heartside": "Intermediate Heart",
-        "Advanced Heartside": "Advanced Heart",
-        "Expert Heartside": "Expert Heart",
-        "Grandmaster Heartside": "Grandmaster Heart"
+        "Blueberry Bay": "Beginner Heart",
+        "Raspberry Roots": "Intermediate Heart",
+        "Mango Mesa": "Advanced Heart",
+        "Starfruit Supernova": "Expert Heart",
+        "Passionfruit Pantheon": "Grandmaster Heart"
     }
 
     DEFAULT_REQUIRED_HEARTS_FOR_HEARTSIDE = {
-        "Beginner Heartside": 21,
-        "Intermediate Heartside": 18,
-        "Advanced Heartside": 25,
-        "Expert Heartside": 29,
-        "Grandmaster Heartside": 18
+        "Blueberry Bay": 21,
+        "Raspberry Roots": 18,
+        "Mango Mesa": 25,
+        "Starfruit Supernova": 29,
+        "Passionfruit Pantheon": 18
     }
 
 
@@ -120,9 +120,8 @@ class Maps:
         self._enabled_heartsides: set[MapData]
 
         # load maps
-        map_ids_path = Path(__file__).parent.resolve() / "data" / "SJArchipelago_Tables - MapIDs.pickle"
-        with open(map_ids_path, 'rb') as file:
-            map_data = pickle.load(file)
+        pickled_item_data = pkgutil.get_data(__name__, "data/SJArchipelago_Tables - MapIDs.pickle")
+        map_data = pickle.loads(pickled_item_data)
         self.map_data = {i: MapData.from_dict(j) for i, j in map_data.items()}
 
         self._set_enabled_maps_ran = False
@@ -211,9 +210,6 @@ class Maps:
     def _convert_difficulties_to_maps(self, excluded_difficulties: set[int]) -> set[MapData]:
         maps_to_exclude = set()
         for mapdata in self.map_data.values():
-            if mapdata.lobby:
-                continue
-
             if mapdata.difficulty in excluded_difficulties:
                 maps_to_exclude.add(mapdata)
 
@@ -232,7 +228,8 @@ class Maps:
         return {i for i in self.map_data.values() if i.heartside and i.difficulty in enabled_heartside_difficulties}
 
     def _enabled_maps_to_enabled_difficulties(self, enabled_maps: set[MapData]) -> list[int]:
-        enabled_difficulties = [i.difficulty for i in enabled_maps if not i.heartside]
+        enabled_difficulties_set = {i.difficulty for i in enabled_maps if not i.heartside}
+        enabled_difficulties = list(enabled_difficulties_set)
         enabled_difficulties.sort()
         return enabled_difficulties
 

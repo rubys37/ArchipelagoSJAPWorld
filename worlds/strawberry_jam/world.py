@@ -41,6 +41,10 @@ class StrawberryJamWorld(World):
         strawberry_jam_options.check_options(self)
         self.full_map_data.set_enabled(self)
 
+        # now we can set required hearts with enabled map data created
+        self.required_hearts_dict = rules.set_required_hearts(self)
+
+
 
     def create_regions(self) -> None:
         regions.create_all_regions(self)
@@ -50,11 +54,10 @@ class StrawberryJamWorld(World):
 
 
     def create_items(self) -> None:
-        pass
+        items.create_all_items(self)
 
 
     def set_rules(self) -> None:
-        self.required_hearts_dict = rules.set_required_hearts(self)
         rules.set_all_rules(self)
 
 
