@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import math
+import pickle
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 from rule_builder.options import OptionFilter
@@ -34,6 +36,14 @@ def set_required_hearts(world: "StrawberryJamWorld") -> dict[MapData, int]:
 
 
 def set_all_entrance_rules(world: "StrawberryJamWorld") -> None:
+    heartside_to_item_name = {
+        "Beginner Heartside": "Beginner Heart",
+        "Intermediate Heartside": "Intermediate Heart",
+        "Advanced Heartside": "Advanced Heart",
+        "Expert Heartside": "Expert Heart",
+        "Grandmaster Heartside": "Grandmaster Heart"
+    }
+
     for map_data, entrance_data in world.map_entrance_data.items():
         if map_data.main_map or map_data.gym:
             # get required progressive difficulties, which is the index of difficulty in the enabled difficulties
@@ -46,7 +56,7 @@ def set_all_entrance_rules(world: "StrawberryJamWorld") -> None:
         if map_data.heartside:
             # get adjusted required hearts
             required_hearts = world.required_hearts_dict[map_data]
-            heart_name = world.full_map_data.HEARTSIDE_NAME_TO_HEART_NAME[map_data.name]
+            heart_name = heartside_to_item_name[map_data.name]
 
             entrance_in = entrance_data.entrance_in
             has_required_hearts = Has(heart_name, count=required_hearts)

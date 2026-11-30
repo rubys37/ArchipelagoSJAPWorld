@@ -1,6 +1,6 @@
 from __future__ import annotations
 from dataclasses import dataclass
-import pkgutil
+from pathlib import Path
 import pickle
 
 from typing import TYPE_CHECKING
@@ -26,9 +26,6 @@ class LocationData:
     gym: bool
     logic: list[str] | None = None
 
-    def __hash__(self) -> int:
-        return hash(self.SID)
-
     @classmethod
     def from_dict(cls, data: dict) -> LocationData:
         return LocationData(name=data["Human Readable Name"],
@@ -42,15 +39,18 @@ class LocationData:
                             gym=data["Gym"])
 
 
-pickled_location_data = pkgutil.get_data(__name__, "data/SJArchipelago_Tables - LocationIDs.pickle")
-location_table = pickle.loads(pickled_location_data)
+
+location_file = Path(__file__).parent.resolve() / "data" / "SJArchipelago_Tables - LocationIDs.pickle"
+with open(location_file, "rb") as f:
+    location_table = pickle.load(f)
 location_table : dict[str, LocationData] = {i: LocationData.from_dict(j) for i, j in location_table.items()}
 
-pickled_logic_data = pkgutil.get_data(__name__, "data/SJArchipelago_Tables - LocationLogic.pickle")
-logic_table: dict[str, list[str]] = pickle.loads(pickled_logic_data)
+logic_file = Path(__file__).parent.resolve() / "data" / "SJArchipelago_Tables - LocationIDs.pickle"
+with open(logic_file, "rb") as f:
+    logic_table: dict[str, list[str]] = pickle.load(f)
 
-for no_logic_location in location_table.values():
-    no_logic_location.logic = logic_table[no_logic_location.name]
+for location in location_table.values():
+    location.logic = logic_table[location.name]
 
 
 class StrawberryJamLocation(Location):
@@ -79,20 +79,20 @@ def create_regular_locations(world: "StrawberryJamWorld") -> dict[str, LocationD
 
     locations_added: dict[str, LocationData] = {}
     # i refuse to run into reference problems. even though it wont.
-    map_to_location: dict[str, list[LocationData]] = {map_data.name: [].copy() for map_data in world.full_map_data.enabled_maps.values()}
+    map_to_location_names = {map_name: [].copy() for map_name in world.full_map_data.enabled_maps.values()}
     for location in location_table.values():
         if location.map_name not in world.full_map_data.enabled_maps:
             continue
         if location.berry or location.clear:
-            map_to_location[location.map_name].append(location)
+            map_to_location_names[location.map_name].append(location)
             locations_added[location.map_name] = location
             continue
         if location.cat and "cat" in location_types:
-            map_to_location[location.map_name].append(location)
+            map_to_location_names[location.map_name].append(location)
             locations_added[location.map_name] = location
             continue
         if location.gym and "gym" in location_types:
-            map_to_location[location.map_name].append(location)
+            map_to_location_names[location.map_name].append(location)
             locations_added[location.map_name] = location
             continue
         if location.silver and "silver" in location_types:
@@ -101,14 +101,13 @@ def create_regular_locations(world: "StrawberryJamWorld") -> dict[str, LocationD
             map_data = world.full_map_data.enabled_maps[map_name]
             if not map_data.difficulty <= max_silver_difficulty:
                 continue
-            map_to_location[location.map_name].append(location)
+            map_to_location_names[location.map_name].append(location)
             locations_added[location.map_name] = location
             continue
 
-    for region_name, locations in map_to_location.items():
+    for region_name, locations in map_to_location_names.items():
         region = world.get_region(region_name)
-        location_names = [i.name for i in locations]
-        locations_str_to_ids = get_location_names_with_ids(location_names)
+        locations_str_to_ids = get_location_names_with_ids(locations)
 
         region.add_locations(locations_str_to_ids)
 

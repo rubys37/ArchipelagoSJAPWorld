@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING
 from BaseClasses import Item, ItemClassification
 import pickle
 from dataclasses import dataclass
-import pkgutil
+from pathlib import Path
 
 if TYPE_CHECKING:
     from .world import StrawberryJamWorld
@@ -42,8 +42,10 @@ class ItemData:
                         classification=classification,
                         vanilla=data["Vanilla"])
 
-pickled_item_data = pkgutil.get_data(__name__, "data/SJArchipelago_Tables - ItemIDs.pickle")
-item_table = pickle.loads(pickled_item_data)
+
+item_file = Path(__file__).parent.resolve() / "data" / "SJArchipelago_Tables - ItemIDs.pickle"
+with open(item_file, "rb") as f:
+    item_table = pickle.load(f)
 item_table : dict[str, ItemData] = {i: ItemData.from_dict(j) for i, j in item_table.items()}
 
 
@@ -83,14 +85,7 @@ def create_all_items(world: "StrawberryJamWorld") -> dict[str, ItemData]:
         available_hearts = math.ceil(required_hearts * 1.1)
         for _ in range(available_hearts):
             added_items.append(heart_item_data)
-            itempool.append(world.create_item(heart_name))
-
-    required_difficulties = len(world.full_map_data.enabled_difficulties)
-    available_progressive_difficulties = math.ceil(required_difficulties * 1.1)
-    progressive_difficulty_data = item_table["Progressive Difficulty"]
-    for _ in range(available_progressive_difficulties):
-        added_items.append(progressive_difficulty_data)
-        itempool.append(world.create_item("Progressive Difficulty"))
+            itempool.append(heart_name)
 
     # creating filler
     number_of_items = len(itempool)
