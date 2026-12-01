@@ -111,14 +111,33 @@ class ExcludeDifficulties(OptionSet):
     valid_keys_casefold = False
 
 
-class StartWithVanillaItems(Toggle):
+class MapRando(Choice):
     """
-    Choose if you want to start with vanilla items.
+    Choose if you want to randomize map entrances.
+    Map Rando is an option that randomizes the locations of entrances to maps.
+    This will only randomize maps that are enabled.
+    Options:
+    None: All maps will be at their default locations.
+    MainMaps: All enabled maps will be shuffled.
+    Gyms: All enabled maps and gyms will be shuffled.
+    """
+    display_name = "Map Randomization"
+    option_none = 0
+    option_main_maps = 1
+    option_gyms = 2
+    default = option_main_maps
+
+
+class VanillaItemsStartingPercentage(Range):
+    """
+    Choose if you want to start with a certain percentage of vanilla items.
+    100(%) means you will start with all vanilla items.
     Enabling this locks all vanilla items and requires you to get the associated item before unlocking the item.
-    This leads to a very restrictive sphere 1.
-    Only use this setting if you are okay with that risk, or in big multiworlds.
     """
-    display_name = "Start With Vanilla Items"
+    display_name = "Vanilla Items Starting Percentage"
+    range_start = 0
+    range_end = 100
+    default = 100
 
 
 class LogicDifficulty(Choice):
@@ -132,27 +151,7 @@ class LogicDifficulty(Choice):
     """
     display_name = "Logic Difficulty"
     option_intended = 0
-
-
-class MapRando(Choice):
-    """
-    Choose if you want to randomize map entrances.
-    Map Rando is an option that randomizes the locations of entrances to maps. 
-    This will only randomize maps that are enabled.
-    Options:
-    None: All maps will be at their default locations.
-    MainMaps: All enabled maps will be shuffled.
-    Gyms: All enabled maps and gyms will be shuffled.
-    Heartsides: All enabled maps and heartsides will be shuffled.
-    GymsHeartsides: All enabled maps, gyms, and heartsides will be shuffled.
-    """
-    display_name = "Map Randomization"
-    option_none = 0
-    option_main_maps = 1
-    option_gyms = 2
-    option_heartsides = 3
-    option_gyms_heartsides = 4
-    default = option_main_maps
+    default = option_intended
 
 
 class CatSanity(Choice):
@@ -212,15 +211,21 @@ class SilverSanity(Choice):
 
 @dataclass
 class StrawberryJamOptions(PerGameCommonOptions):
+    # Goal Condition
     goal_condition: GoalCondition
     goal_heartside: GoalHeartside
     required_heart_percentage: RequiredHeartsPercentage
     randomize_required_hearts: RandomizeRequiredHearts
+
+    # Maps
     lobbies: Lobbies
     exclude_maps: ExcludeMaps
     exclude_difficulties: ExcludeDifficulties
     map_rando: MapRando
-    randomize_vanilla_items: StartWithVanillaItems
+
+    # SJ Item Locations
+    vanilla_items_starting_percentage: VanillaItemsStartingPercentage
+    logic_difficulty: LogicDifficulty
     cat_sanity: CatSanity
     gym_sanity: GymSanity
     silver_sanity: SilverSanity
@@ -228,7 +233,7 @@ class StrawberryJamOptions(PerGameCommonOptions):
 
 option_groups = [
     OptionGroup(
-        "Goal Condition",
+        "Goaling",
         [GoalCondition, GoalHeartside, RequiredHeartsPercentage, RandomizeRequiredHearts],
     ),
     OptionGroup(
@@ -236,9 +241,9 @@ option_groups = [
         [Lobbies, ExcludeMaps, ExcludeDifficulties, MapRando],
     ),
     OptionGroup(
-        "Item and Locations",
-        [StartWithVanillaItems, CatSanity, GymSanity, SilverSanity]
-    )
+        "SJ Entities and Locations",
+        [VanillaItemsStartingPercentage, LogicDifficulty, CatSanity, GymSanity, SilverSanity]
+    ),
 ]
 
 class OptionsHelper:

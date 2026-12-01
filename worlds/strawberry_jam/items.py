@@ -65,12 +65,15 @@ def create_all_items(world: "StrawberryJamWorld") -> dict[str, ItemData]:
         if location.logic:
             logic_items.update(set(location.logic))
 
+    vanilla_items: list[str] = []
     added_items: list[ItemData] = []
     # add progression items required for logic
     for item_name in logic_items:
         item_data = item_table[item_name]
         added_items.append(item_data)
         itempool.append(world.create_item(item_data.name))
+        if item_data.vanilla:
+            vanilla_items.append(item_data.name)
 
     # add required hearts
     for heartside_data, required_hearts in world.required_hearts_dict.items():
@@ -96,15 +99,14 @@ def create_all_items(world: "StrawberryJamWorld") -> dict[str, ItemData]:
 
     world.multiworld.itempool += itempool
 
-    # we want to push vanilla items if randomize vanilla is off.
-    if not world.options.randomize_vanilla_items:
-        precollection: list[str] = []
-        for item in added_items:
-            if item.vanilla:
-                precollection.append(item.name)
-        # get StrawberryJamItem instead of ItemData
-        precollection_items = [i for i in itempool if i.name in precollection]
-        for item in precollection_items:
-            world.push_precollected(item)
+    # we want to push a certain amount of vanilla items, rounding up.
+    # get StrawberryJamItem instead of ItemData
+    precollection_items = [i for i in itempool if i.name in vanilla_items]
+    percent_vanilla = world.options.vanilla_items_starting_percentage.value / 100
+    vanilla_items_to_push = math.ceil(percent_vanilla * len(precollection_items))
+    for i in range(vanilla_items_to_push):
+        item = world.random.choice(precollection_items)
+        precollection_items.remove(item)
+        world.push_precollected(item)
 
     return {i.name: i for i in added_items}

@@ -112,6 +112,14 @@ class Maps:
         "Passionfruit Pantheon": 18
     }
 
+    HEARTSIDE_NAME_TO_LOBBY_NUMBER = {
+        "Blueberry Bay": 1,
+        "Raspberry Roots": 2,
+        "Mango Mesa": 3,
+        "Starfruit Supernova": 4,
+        "Passionfruit Pantheon": 5
+    }
+
 
     def __init__(self):
         self._enabled_maps: set[MapData]
@@ -230,6 +238,26 @@ class Maps:
     def _enabled_maps_to_enabled_difficulties(self, enabled_maps: set[MapData]) -> list[int]:
         enabled_difficulties_set = {i.difficulty for i in enabled_maps if not i.heartside}
         enabled_difficulties = list(enabled_difficulties_set)
+        enabled_difficulties.remove(0)
         enabled_difficulties.sort()
         return enabled_difficulties
+
+    def get_goal_maps(self, options: "StrawberryJamOptions") -> list[MapData]:
+        if not self._set_enabled_maps_ran:
+            raise ValueError("set_enabled_maps not run!")
+        from .options import OptionsHelper
+        goal_maps = []
+        if options.goal_condition.value == options.goal_condition.option_heartside:
+            goal_heartside = OptionsHelper.option_to_heartside[options.goal_heartside.value]
+            try:
+                goal_maps.append(self.enabled_maps[goal_heartside])
+            except KeyError as e:
+                # reinterpret error
+                raise KeyError("Goal heartside not found in enabled maps. It is probably in the map veto list. Please fix your YAML.")
+
+        elif options.goal_condition.value == options.goal_condition.option_all_heartsides:
+            goal_maps.extend(self.enabled_heartsides)
+        return goal_maps
+
+
 

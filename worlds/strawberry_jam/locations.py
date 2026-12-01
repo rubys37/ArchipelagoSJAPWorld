@@ -6,15 +6,9 @@ import pickle
 from typing import TYPE_CHECKING
 
 from BaseClasses import ItemClassification, Location
-from .options import OptionsHelper
-from . import items
 
 if TYPE_CHECKING:
-    from BaseClasses import CollectionState
-    from Options import OptionError
     from .world import StrawberryJamWorld
-    from .maps import MapData
-    from .items import ItemData
 
 @dataclass
 class LocationData:
@@ -49,12 +43,12 @@ pickled_logic_data = pkgutil.get_data(__name__, "data/SJArchipelago_Tables - Loc
 logic_table: dict[str, list[str]] = pickle.loads(pickled_logic_data)
 
 pickled_location_data = pkgutil.get_data(__name__, "data/SJArchipelago_Tables - LocationIDs.pickle")
-location_table: dict[str, dict[str, object]] = pickle.loads(pickled_location_data)
+location_table_pickle: dict[str, dict[str, object]] = pickle.loads(pickled_location_data)
 
-for no_logic_location in location_table.values():
-    no_logic_location["Logic"] = logic_table[no_logic_location["Human Readable Name"]]
+for location_primitive in location_table_pickle.values():
+    location_primitive["Logic"] = logic_table[location_primitive["Human Readable Name"]]
 
-location_table : dict[str, LocationData] = {i: LocationData.from_dict(j) for i, j in location_table.items()}
+location_table : dict[str, LocationData] = {i: LocationData.from_dict(j) for i, j in location_table_pickle.items()}
 
 
 class StrawberryJamLocation(Location):
@@ -114,47 +108,23 @@ def create_regular_locations(world: "StrawberryJamWorld") -> dict[str, LocationD
     return locations_added
 
 
-def create_events(world: "StrawberryJamWorld") -> dict[str, list[str]]:
-    goal_condition = world.options.goal_condition
-    if goal_condition.value == goal_condition.option_heartside:
-        return create_single_heartside_goal(world)
-    elif goal_condition.value == goal_condition.option_all_heartsides:
-        return create_all_heartside_goal(world)
-    raise OptionError("Could not create event, the goal condition entered is invalid.")
-
-
-def create_single_heartside_goal(world: "StrawberryJamWorld") -> dict[str, list[str]]:
-    goal_heartside = OptionsHelper.option_to_heartside[world.options.goal_heartside.value]
-    goal_region = world.get_region(goal_heartside)
-    location_mirror = None
-    for location in world.added_locations.values():
-        if location.clear and location.map_name == goal_heartside:
-            location_mirror = location
-            break
-    if not location_mirror:
-        raise ValueError("Can not find location to associate with goal condition.")
-    logic = location_mirror.logic
-    event_name = "Clear Goal Heartside"
-    goal_region.add_event(event_name, "Victory")
-
-    return {event_name: logic}
-
-
-def create_all_heartside_goal(world: "StrawberryJamWorld") -> dict[str, list[str]]:
-    heartsides_dict = world.full_map_data.enabled_heartsides
+def create_heartside_goal(world: "StrawberryJamWorld") -> dict[str, list[str]]:
+    goal_heartsides = world.goal_maps
     part_heartside_count = 0
     events_added: dict[str, list[str]] = {}
-    for heartside_name, heartside_data in heartsides_dict.items():
-        part_goal_region = world.get_region(heartside_name)
+
+    for heartside_data in goal_heartsides:
+        part_goal_region = world.get_region(heartside_data.name)
         location_mirror = None
         for location in world.added_locations.values():
-            if location.map_name == heartside_name and location.clear:
+            if location.map_name == heartside_data.name and location.clear:
                 location_mirror = location
                 break
         if not location_mirror:
             raise ValueError("Can not find location to associate with goal condition.")
+
         logic = location_mirror.logic
-        event_name = f"Clear Heartside {heartside_name}"
+        event_name = f"Clear Heartside {heartside_data.name}"
         part_goal_region.add_event(event_name, "Part-Goal")
         events_added[event_name] = logic
         part_heartside_count += 1

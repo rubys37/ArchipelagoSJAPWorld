@@ -51,9 +51,7 @@ class MapEntranceData:
         # this is just to handle the multivalue options essentially.
         map_rando_dict = {map_rando.option_none: None,
                           map_rando.option_main_maps: [map_rando.option_main_maps],
-                          map_rando.option_gyms: [map_rando.option_main_maps, map_rando.option_gyms],
-                          map_rando.option_heartsides: [map_rando.option_main_maps, map_rando.option_heartsides],
-                          map_rando.option_gyms_heartsides: [map_rando.option_main_maps, map_rando.option_gyms, map_rando.option_heartsides]}
+                          map_rando.option_gyms: [map_rando.option_main_maps, map_rando.option_gyms]}
         map_rando_types = map_rando_dict[map_rando_type]
 
         if not map_rando_types:
@@ -61,8 +59,6 @@ class MapEntranceData:
         elif map_data.main_map and map_rando.option_main_maps in map_rando_types:
             randomize = True
         elif map_data.gym and map_rando.option_gyms in map_rando_types:
-            randomize = True
-        elif map_data.heartside and map_rando.option_heartsides in map_rando_types:
             randomize = True
         else:
             randomize = False
@@ -141,15 +137,17 @@ def disconnect_entrances_for_randomization(entrances_data: list[MapEntranceData]
             disconnect_entrance_for_randomization(entrance_datum.entrance_out, 2)
 
 
-def get_placement_dict_from_er_placement(er_placements: ERPlacementState, map_data: dict[str, MapData]):
-    placement_dict: dict[str, str] = {}
+def get_placement_dict_from_er_placement(er_placements: ERPlacementState, map_data: dict[str, MapData]) -> dict[MapData, MapData]:
+    placement_dict: dict[MapData, MapData] = {}
     for entrance in er_placements.placements:
         if entrance.name.endswith("Exit"):
             continue
         # trim off the entrance.
         entrance_map_name = entrance.name[:-9]
         connected_map_name = entrance.connected_region.name if entrance.connected_region else ""
-        entrance_map_sid = map_data[entrance_map_name].SID
-        connected_map_sid = map_data[connected_map_name].SID
-        placement_dict[entrance_map_sid] = connected_map_sid
+        entrance_map = map_data[entrance_map_name]
+        connected_map = map_data[connected_map_name]
+        placement_dict[entrance_map] = connected_map
+
     return placement_dict
+

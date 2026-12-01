@@ -1,9 +1,9 @@
 from collections.abc import Mapping
-from typing import Any, TYPE_CHECKING
+from typing import Any, TYPE_CHECKING, TextIO
 
 from worlds.AutoWorld import World
 
-from . import items, locations, regions, rules, maps
+from . import items, locations, regions, rules, maps, webworld
 from . import options as strawberry_jam_options
 
 if TYPE_CHECKING:
@@ -21,6 +21,7 @@ class StrawberryJamWorld(World):
     """
 
     game = "Strawberry Jam"
+    web = webworld.StrawberryJamWebWorld()
 
     options_dataclass = strawberry_jam_options.StrawberryJamOptions
     options: strawberry_jam_options.StrawberryJamOptions
@@ -36,7 +37,8 @@ class StrawberryJamWorld(World):
     required_hearts_dict: dict["MapData", int]
     added_locations: dict[str, "LocationData"]
     added_events: dict[str, list[str]]
-    er_placements: "ERPlacementState"
+    er_placements: dict["MapData", "MapData"]
+    goal_maps: list["MapData"]
 
     def generate_early(self) -> None:
         # i know this is bad but like, writing more code will come later. ill just code something that works right now.
@@ -47,13 +49,16 @@ class StrawberryJamWorld(World):
         # now we can set required hearts with enabled map data created
         self.required_hearts_dict = rules.set_required_hearts(self)
 
+        # we can also set the goal condition
+        self.goal_maps = self.full_map_data.get_goal_maps(self.options)
+
 
     def create_regions(self) -> None:
         regions.create_all_regions(self)
         regions.connect_initial_regions(self)
         self.map_entrance_data = regions.connect_maps_vanilla(self)
         self.added_locations = locations.create_regular_locations(self)
-        self.added_events = locations.create_events(self)
+        self.added_events = locations.create_heartside_goal(self)
 
 
     def create_items(self) -> None:
@@ -75,8 +80,7 @@ class StrawberryJamWorld(World):
     def pre_fill(self) -> None:
         # this only sets required hearts at vanilla locations if enabled.
         if self.options.randomize_required_hearts:
-            pass
-        pass
+            return
 
 
     def create_item(self, name: str) -> items.StrawberryJamItem:
@@ -87,6 +91,13 @@ class StrawberryJamWorld(World):
         return items.get_random_filler_item_name(self)
 
 
+    def write_spoiler_header(self, spoiler_handle: TextIO) -> None:
+        if self.options.map_rando.value <= self.options.map_rando.option_none:
+            return
+        for map_entrance, mapped_map in self.er_placements.items():
+            self.multiworld.spoiler.set_entrance(map_entrance.name + " entrance", mapped_map.name, "entrance", self.player)
+
+
     # There may be data that the game client will need to modify the behavior of the game.
     # This is what slot_data exists for. Upon every client connection, the slot's slot_data is sent to the client.
     # slot_data is just a dictionary using basic types, that will be converted to json when sent to the client.
@@ -95,8 +106,11 @@ class StrawberryJamWorld(World):
         slot_data: dict[str, object] = self.options.as_dict(
             "goal_condition", "goal_heartside", "cat_sanity", "gym_sanity", "silver_sanity"
         )
-        slot_data["heartside_heart_requirements"] = {map_data.name: heart_number for map_data, heart_number in self.required_hearts_dict.items()}
+        slot_data["heartside_heart_requirements"] = {
+            self.full_map_data.HEARTSIDE_NAME_TO_LOBBY_NUMBER[map_data.name]: heart_number
+            for map_data, heart_number in self.required_hearts_dict.items()}
+
         if self.options.map_rando.value >= self.options.map_rando.option_none:
-            slot_data["placement_state"] = regions.get_placement_dict_from_er_placement(self)
+            slot_data["placement_state"] = {i.SID: j.SID for i, j in self.er_placements.items()}
 
         return slot_data
