@@ -15,9 +15,9 @@ class GoalCondition(Choice):
     AllHeartsides: Complete all enabled heartsides.
     """
     display_name = "Goal Condition"
-    option_final_heartside = 0
+    option_heartside = 0
     option_all_heartsides = 1
-    default = option_final_heartside
+    default = option_heartside
 
 
 class GoalHeartside(Choice):
@@ -64,6 +64,7 @@ class RequiredHeartsPercentage(Range):
     display_name = "Required Hearts Percentage"
     range_start = 50
     range_end = 200
+    default=100
 
 
 class RandomizeRequiredHearts(Toggle):
@@ -86,8 +87,8 @@ class Lobbies(OptionSet):
     Grandmaster
     """
     display_name = "Lobbies to Include"
-    valid_keys = {"Beginner", "Intermediate", "Advanced", "Expert", "Grandmaster"}
-    default = {"Beginner", "Intermediate", "Advanced"}
+    valid_keys = {"Beginner Lobby", "Intermediate Lobby", "Advanced Lobby", "Expert Lobby", "Grandmaster Lobby"}
+    default = {"Beginner Lobby", "Intermediate Lobby", "Advanced Lobby"}
     valid_keys_casefold = False
 
 
@@ -100,7 +101,7 @@ class ExcludeMaps(OptionSet):
     valid_keys = {'Beginner Gym', 'Forest Path', "If my 'driveway' almost did you in...", 'Azure Caverns', 'Cassette Cliffs', 'Soap', 'Loopy Lagoon', 'Over the City', 'Troposphere', 'Switchtube Vista', 'Potential for Anything', 'A Gift From the Stars', 'Collapsing Skyline', 'Strawberry Orchard', 'Midnight Spire', 'paint', 'Seeing is Believing', 'Dropzle', 'Rose Garden', 'Treehive', 'The Squeeze', 'Coresaken City', 'Blueberry Bay',
                   'Intermediate Gym', 'Sleeping Under Stars', 'Square the Circle', 'Frosted Fragments', 'Deep Blue', 'Vertigo', 'EAT GIRL', 'Honeyzip Inc.', 'Temple of a thousand skies', 'In Filtration', 'Supernautica', 'Fifth Demension', 'Midnight Monsoon', 'Low-G Botany', 'The Tower', 'Pufferfish Transportation Co.', 'Sea of Soup', 'Construction Conundrum', 'Pointless Machines', 'Raspberry Roots',
                   'Advanced Gym', 'Sands of Time', 'Jellyfish Sanctum', 'Toggle Theory', 'Slime Time', 'Superstructure', 'Lethal Laser Laboratory', 'Starry Ruins', 'The Tower (XVI)', 'Starlight Station', 'Tectonic Trenches', 'Golden Dawn', 'Dusk City', 'Forest Rush', 'Synapse', 'Undergrowth', 'Lost Woods', 'Attack of the Clone', 'The Lab', "Belated Valentine's Day", 'Thinking With Portals', 'Bee Berserk', "Java's Crypt", 'Rightside-Down Cavern', 'Call of the Void', 'Raindrops on Roses', 'Mango Mesa',
-                  'Expert Gym', 'A Change in Direction', 'Flying Battery', 'Skyline Usurper', 'Chromatic Complex', 'Fortress Fall', 'The Core Problem', 'Psychokinetic', "Garden of Khu'tara", 'Overgrown Linn', 'Clockwork', 'Plasma Reactor', 'Narrow Hollow', 'Hydroshock', 'Floating Point', 'Storm Runner', 'Summit Down-Side', 'Time Trouble', 'Subway Neon', 'Hypnagogia', 'Meaningless Contraptions', 'Ethereal Ascension', 'Vinculum', 'Golden Alleyway', 'Mosaic Garden', 'System.InvalidMapException', 'Lunar Pagoda', 'Caper Cavortion', 'Madeline: The Bubble', 'Polaris', 'Starfruit Supernova',
+                  'Expert Gym', 'A Change in Direction', 'Flying Battery', 'Skyline Usurper', 'Chromatic Complex', 'Fortress Fall', 'The Core Problem', 'Psychokinetic', "Garden of Khu'tara", 'Overgrown Linn', 'Clockwork', 'Plasma Reactor', 'Narrow Hollow', 'Hydroshock', 'FLOATING POINT', 'Storm Runner', 'Summit Down-Side', 'Time Trouble', 'Subway Neon', 'Hypnagogia', 'Meaningless Contraptions', 'Ethereal Ascension', 'Vinculum', 'Golden Alleyway', 'Mosaic Garden', 'System.InvalidMapException', 'Lunar Pagoda', 'Caper Cavortion', 'Madeline: The Bubble', 'Polaris', 'Starfruit Supernova',
                   'Grandmaster Gym', 'Superluminary', 'Belly of the Beast', 'World Abyss', 'Cycle Madness B-Side', 'Stellar Odyssey', '74', 'Shattersong', 'Ivory', 'summit', 'Pinball Purgatory', 'Cave of the Crimson Sky', 'The Solar Express', 'Flipside Cliffside', 'Lava Layer', 'kevintechspam.bin', 'Nelumbo', 'Drifting Deep', 'Fractured Iridescence', 'Passionfruit Pantheon'}
 
 
@@ -259,23 +260,38 @@ option_groups = [
     )
 ]
 
+class OptionsHelper:
+    option_to_heartside = {
+        GoalHeartside.option_blueberry_bay: "Blueberry Bay",
+        GoalHeartside.option_raspberry_roots: "Raspberry Roots",
+        GoalHeartside.option_mango_mesa: "Mango Mesa",
+        GoalHeartside.option_starfruit_supernova: "Starfruit Supernova",
+        GoalHeartside.option_passionfruit_pantheon: "Passionfruit Pantheon"}
 
-def check_options(world: "StrawberryJamWorld"):
-    options = world.options
-    if options.required_heart_percentage.value > 100 and not options.randomize_required_hearts.value:
-        logging.warning("Strawberry Jam: Required Heart Percentage set above 100 without randomizing required hearts. "
-                        "Setting required hearts percentage to 100...")
-        options.randomize_required_hearts.value = 100
+    @staticmethod
+    def check_options(world: "StrawberryJamWorld"):
+        options = world.options
+        if options.required_heart_percentage.value > 100 and not options.randomize_required_hearts.value:
+            logging.warning("Strawberry Jam: Required Heart Percentage set above 100 without randomizing required hearts. "
+                            "Setting required hearts percentage to 100...")
+            options.randomize_required_hearts.value = 100
 
-    map_data = world.full_map_data
-    enabled_heartsides = [i for i in map_data.enabled_maps.values() if i.heartside]
-    if len(enabled_heartsides) < 1 and (
-            options.goal_condition.value == options.goal_condition.option_all_heartsides or
-            options.goal_condition.value == options.goal_condition.option_final_heartside):
-        raise OptionError("No enabled heartsides found. The goal set requires at least one enabled heartside.")
+        map_data = world.full_map_data
+        enabled_heartsides = [i for i in map_data.enabled_maps.values() if i.heartside]
+        if len(enabled_heartsides) < 1 and (
+                options.goal_condition.value == options.goal_condition.option_all_heartsides or
+                options.goal_condition.value == options.goal_condition.option_heartside):
+            raise OptionError("No enabled heartsides found. The goal set requires at least one enabled heartside.")
 
-    if len(map_data.enabled_maps) < 1:
-        raise OptionError("No enabled maps found.")
+        if len(map_data.enabled_maps) < 1:
+            raise OptionError("No enabled maps found.")
 
-    # TODO: add more options checks here. i cant be bothered rn.
+        if options.goal_condition.value == options.goal_condition.option_heartside:
+            goal_name = OptionsHelper.option_to_heartside[options.goal_heartside.value]
+            if goal_name in options.exclude_maps.value:
+                raise OptionError("Goal heartside found in veto list. Fix your yaml.")
+            if goal_name not in world.full_map_data.enabled_heartsides or goal_name not in world.full_map_data.enabled_maps:
+                raise OptionError("Goal heartside not enabled. Fix your yaml, or it might be ruby, who knows.")
+
+        # TODO: add more options checks here. i cant be bothered rn.
 

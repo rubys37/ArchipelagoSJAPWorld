@@ -11,6 +11,7 @@ if TYPE_CHECKING:
     from .maps import MapData
     from .regions import MapEntranceData
     from .locations import LocationData
+    from .items import ItemData
 
 
 
@@ -34,12 +35,17 @@ class StrawberryJamWorld(World):
     map_entrance_data: dict["MapData", "MapEntranceData"]
     required_hearts_dict: dict["MapData", int]
     added_locations: dict[str, "LocationData"]
+    added_items: dict[str, "ItemData"]
+    added_events: dict[str, list[str]]
 
     def generate_early(self) -> None:
         # i know this is bad but like, writing more code will come later. ill just code something that works right now.
         self.full_map_data.set_enabled(self)
-        strawberry_jam_options.check_options(self)
+        strawberry_jam_options.OptionsHelper.check_options(self)
         self.full_map_data.set_enabled(self)
+
+        # now we can set required hearts with enabled map data created
+        self.required_hearts_dict = rules.set_required_hearts(self)
 
 
     def create_regions(self) -> None:
@@ -47,14 +53,14 @@ class StrawberryJamWorld(World):
         regions.connect_initial_regions(self)
         self.map_entrance_data = regions.connect_maps_vanilla(self)
         self.added_locations = locations.create_regular_locations(self)
+        self.added_events = locations.create_events(self)
 
 
     def create_items(self) -> None:
-        pass
+        self.added_items = items.create_all_items(self)
 
 
     def set_rules(self) -> None:
-        self.required_hearts_dict = rules.set_required_hearts(self)
         rules.set_all_rules(self)
 
 
@@ -93,5 +99,5 @@ class StrawberryJamWorld(World):
     def fill_slot_data(self) -> Mapping[str, Any]:
         # If you need access to the player's chosen options on the client side, there is a helper for that.
         return self.options.as_dict(
-            "hard_mode", "hammer", "extra_starting_chest", "confetti_explosiveness", "player_sprite"
+            "randomize_vanilla_items", "goal_condition", "goal_heartside", "cat_sanity", "gym_sanity", "silver_sanity"
         )

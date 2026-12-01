@@ -4,11 +4,11 @@ from dataclasses import dataclass
 from enum import Enum
 
 from typing import TYPE_CHECKING
-from BaseClasses import Region, Entrance
+from BaseClasses import Region, Entrance, EntranceType
 from entrance_rando import disconnect_entrance_for_randomization, randomize_entrances, bake_target_group_lookup
 
 if TYPE_CHECKING:
-    from .maps import Maps, MapData
+    from .maps import MapData
     from .world import StrawberryJamWorld
     from entrance_rando import ERPlacementState
 
@@ -37,8 +37,8 @@ class MapEntranceData:
         from_map = map_region.connect(lobby_region, exit_name)
 
         # we need to turn these to two-way entrances to enable entrance randomization correctly
-        to_map.randomization_type = Entrance.randomization_type.TWO_WAY
-        from_map.randomization_type = Entrance.randomization_type.TWO_WAY
+        to_map.randomization_type = EntranceType.TWO_WAY
+        from_map.randomization_type = EntranceType.TWO_WAY
 
         # these group specify what entrances can be replaced by other entrances.
         to_map.randomization_group = EntranceGroup.TO_MAP.value
@@ -62,7 +62,7 @@ class MapEntranceData:
             randomize = True
         elif map_data.gym and map_rando.option_gyms in map_rando_types:
             randomize = True
-        elif map_data.heartside and map_rando.option_heartsides in map_rando_type:
+        elif map_data.heartside and map_rando.option_heartsides in map_rando_types:
             randomize = True
         else:
             randomize = False
@@ -102,15 +102,15 @@ def connect_initial_regions(world: "StrawberryJamWorld") -> None:
     prologue_exit.randomization_group = 0  # this is set by default, but its okay, i want to be verbose
     prologue_entrance.randomization_group = 0  # this is important because group 0 entrances are not randomized.
 
-    # create lobby regions
+    # connect lobby regions
     enabled_lobbies = [region for region in world.get_regions() if "Lobby" in region.name]
     for lobby in enabled_lobbies:
         lobby_enter = overworld.connect(lobby, f"{lobby.name} Entrance")
         lobby_exit = lobby.connect(overworld, f"{lobby.name} Exit")
         lobby_enter.randomization_group = 0
         lobby_exit.randomization_group = 0
-        lobby_enter.randomization_type = Entrance.randomization_type.TWO_WAY
-        lobby_exit.randomization_type = Entrance.randomization_type.TWO_WAY
+        lobby_enter.randomization_type = EntranceType.TWO_WAY
+        lobby_exit.randomization_type = EntranceType.TWO_WAY
 
 
 def connect_maps_vanilla(world: "StrawberryJamWorld") -> dict[MapData, MapEntranceData]:
@@ -126,10 +126,9 @@ def connect_maps_vanilla(world: "StrawberryJamWorld") -> dict[MapData, MapEntran
 
 def er_handler(world: "StrawberryJamWorld", entrances_data: list[MapEntranceData]) -> ERPlacementState:
     disconnect_entrances_for_randomization(entrances_data)
-
-
     # taken from the docs page about entrance randomization
     def randomize_within_same_group(group: int) -> list[int]:
+        return [2] if group == 1 else [1]
         return [group]
     identity_group_lookup = bake_target_group_lookup(world, randomize_within_same_group)
     return randomize_entrances(world, True, identity_group_lookup)
@@ -138,6 +137,6 @@ def er_handler(world: "StrawberryJamWorld", entrances_data: list[MapEntranceData
 def disconnect_entrances_for_randomization(entrances_data: list[MapEntranceData]):
     for entrance_datum in entrances_data:
         if entrance_datum.randomize:
-            disconnect_entrance_for_randomization(entrance_datum.entrance_in)
-            disconnect_entrance_for_randomization(entrance_datum.entrance_out)
+            disconnect_entrance_for_randomization(entrance_datum.entrance_in, 1)
+            disconnect_entrance_for_randomization(entrance_datum.entrance_out, 2)
 
