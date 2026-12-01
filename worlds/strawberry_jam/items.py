@@ -110,3 +110,7 @@ def create_all_items(world: "StrawberryJamWorld") -> dict[str, ItemData]:
         world.push_precollected(item)
 
     return {i.name: i for i in added_items}
+
+
+def get_added_vanilla(item_data: list[ItemData]):
+    return [i for i in item_data if i.vanilla]
