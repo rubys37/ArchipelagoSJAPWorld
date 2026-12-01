@@ -45,12 +45,11 @@ class ItemData:
 pickled_item_data = pkgutil.get_data(__name__, "data/SJArchipelago_Tables - ItemIDs.pickle")
 item_table = pickle.loads(pickled_item_data)
 item_table : dict[str, ItemData] = {i: ItemData.from_dict(j) for i, j in item_table.items()}
+filler_items: list[ItemData] = [i for i in item_table.values() if i.classification == ItemClassification.filler]
 
 
 def get_random_filler_item_name(world: "StrawberryJamWorld") -> str:
-    if world.random.randint(0, 99) < 50:
-        return "Meow"
-    return "Mrrrp"
+    return world.random.choice(filler_items).name
 
 
 def create_item_with_correct_classification(world: "StrawberryJamWorld", name: str) -> StrawberryJamItem:
@@ -67,16 +66,13 @@ def create_all_items(world: "StrawberryJamWorld") -> dict[str, ItemData]:
             logic_items.update(set(location.logic))
 
     added_items: list[ItemData] = []
+    # add progression items required for logic
     for item_name in logic_items:
         item_data = item_table[item_name]
-        if item_data.vanilla and world.options.randomize_vanilla_items.value:
-            added_items.append(item_data)
-            itempool.append(world.create_item(item_data.name))
-            continue
-        if not item_data.vanilla:
-            added_items.append(item_data)
-            itempool.append(world.create_item(item_data.name))
+        added_items.append(item_data)
+        itempool.append(world.create_item(item_data.name))
 
+    # add required hearts
     for heartside_data, required_hearts in world.required_hearts_dict.items():
         heart_name = world.full_map_data.HEARTSIDE_NAME_TO_HEART_NAME[heartside_data.name]
         heart_item_data = item_table[heart_name]
@@ -99,5 +95,16 @@ def create_all_items(world: "StrawberryJamWorld") -> dict[str, ItemData]:
     itempool += [world.create_filler() for _ in range(needed_number_of_filler_items)]
 
     world.multiworld.itempool += itempool
+
+    # we want to push vanilla items if randomize vanilla is off.
+    if not world.options.randomize_vanilla_items:
+        precollection: list[str] = []
+        for item in added_items:
+            if item.vanilla:
+                precollection.append(item.name)
+        # get StrawberryJamItem instead of ItemData
+        precollection_items = [i for i in itempool if i.name in precollection]
+        for item in precollection_items:
+            world.push_precollected(item)
 
     return {i.name: i for i in added_items}

@@ -8,10 +8,10 @@ from . import options as strawberry_jam_options
 
 if TYPE_CHECKING:
     from BaseClasses import Region
+    from entrance_rando import ERPlacementState
     from .maps import MapData
     from .regions import MapEntranceData
     from .locations import LocationData
-    from .items import ItemData
 
 
 
@@ -35,8 +35,8 @@ class StrawberryJamWorld(World):
     map_entrance_data: dict["MapData", "MapEntranceData"]
     required_hearts_dict: dict["MapData", int]
     added_locations: dict[str, "LocationData"]
-    added_items: dict[str, "ItemData"]
     added_events: dict[str, list[str]]
+    er_placements: "ERPlacementState"
 
     def generate_early(self) -> None:
         # i know this is bad but like, writing more code will come later. ill just code something that works right now.
@@ -57,7 +57,7 @@ class StrawberryJamWorld(World):
 
 
     def create_items(self) -> None:
-        self.added_items = items.create_all_items(self)
+        items.create_all_items(self)
 
 
     def set_rules(self) -> None:
@@ -68,7 +68,8 @@ class StrawberryJamWorld(World):
         if self.options.map_rando.value <= self.options.map_rando.option_none:
             return
         map_entrance_data = list(self.map_entrance_data.values())
-        regions.er_handler(self, map_entrance_data)
+        placements = regions.er_handler(self, map_entrance_data)
+        self.er_placements = regions.get_placement_dict_from_er_placement(placements, self.full_map_data.enabled_maps)
 
 
     def pre_fill(self) -> None:
@@ -78,17 +79,10 @@ class StrawberryJamWorld(World):
         pass
 
 
-    # Our world class must also have a create_item function that can create any one of our items by name at any time.
-    # We also put this in a different file, the same one that create_items is in.
     def create_item(self, name: str) -> items.StrawberryJamItem:
         return items.create_item_with_correct_classification(self, name)
 
 
-    # For features such as item links and panic-method start inventory, AP may ask your world to create extra filler.
-    # The way it does this is by calling get_filler_item_name.
-    # For this purpose, your world *must* have at least one infinitely repeatable item (usually filler).
-    # You must override this function and return this infinitely repeatable item's name.
-    # In our case, we defined a function called get_random_filler_item_name for this purpose in our items.py.
     def get_filler_item_name(self) -> str:
         return items.get_random_filler_item_name(self)
 
@@ -98,6 +92,11 @@ class StrawberryJamWorld(World):
     # slot_data is just a dictionary using basic types, that will be converted to json when sent to the client.
     def fill_slot_data(self) -> Mapping[str, Any]:
         # If you need access to the player's chosen options on the client side, there is a helper for that.
-        return self.options.as_dict(
-            "randomize_vanilla_items", "goal_condition", "goal_heartside", "cat_sanity", "gym_sanity", "silver_sanity"
+        slot_data: dict[str, object] = self.options.as_dict(
+            "goal_condition", "goal_heartside", "cat_sanity", "gym_sanity", "silver_sanity"
         )
+        slot_data["heartside_heart_requirements"] = {map_data.name: heart_number for map_data, heart_number in self.required_hearts_dict.items()}
+        if self.options.map_rando.value >= self.options.map_rando.option_none:
+            slot_data["placement_state"] = regions.get_placement_dict_from_er_placement(self)
+
+        return slot_data

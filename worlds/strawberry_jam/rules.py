@@ -58,16 +58,15 @@ def set_basic_location_rules(world: "StrawberryJamWorld") -> None:
         if not location_data.logic:
             world.set_rule(world.get_location(location_data.name), lambda state: True)
             continue
-        logic = [item for item in location_data.logic if item in world.added_items]
-        world.set_rule(world.get_location(location_data.name), HasAll(*logic))
+
+        world.set_rule(world.get_location(location_data.name), HasAll(*location_data.logic))
 
 
 def set_event_rules(world: "StrawberryJamWorld") -> None:
     events_logic = world.added_events
     for event_name, logic in events_logic.items():
-        logic_items = [item for item in logic if item in world.added_items]
         event = world.get_location(event_name)
-        world.set_rule(event, HasAll(*logic_items))
+        world.set_rule(event, HasAll(*logic))
 
 
 def set_completion_condition(world: "StrawberryJamWorld") -> None:

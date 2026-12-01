@@ -140,3 +140,16 @@ def disconnect_entrances_for_randomization(entrances_data: list[MapEntranceData]
             disconnect_entrance_for_randomization(entrance_datum.entrance_in, 1)
             disconnect_entrance_for_randomization(entrance_datum.entrance_out, 2)
 
+
+def get_placement_dict_from_er_placement(er_placements: ERPlacementState, map_data: dict[str, MapData]):
+    placement_dict: dict[str, str] = {}
+    for entrance in er_placements.placements:
+        if entrance.name.endswith("Exit"):
+            continue
+        # trim off the entrance.
+        entrance_map_name = entrance.name[:-9]
+        connected_map_name = entrance.connected_region.name if entrance.connected_region else ""
+        entrance_map_sid = map_data[entrance_map_name].SID
+        connected_map_sid = map_data[connected_map_name].SID
+        placement_dict[entrance_map_sid] = connected_map_sid
+    return placement_dict

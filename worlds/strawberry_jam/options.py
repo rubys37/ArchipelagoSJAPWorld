@@ -23,7 +23,7 @@ class GoalCondition(Choice):
 class GoalHeartside(Choice):
     """
     Specify the goal heartside. Only affects anything if you have goal condition set to 'Heartside'.
-    If you set this to a heartside from a lobby that has 0 playable maps, generation will fail.
+    If you set this to a heartside from a lobby that has under 5 playable maps, generation will fail.
     """
     display_name = "Goal Heartside"
     option_blueberry_bay = 0
@@ -34,26 +34,9 @@ class GoalHeartside(Choice):
     default = option_mango_mesa
 
 
-# i will add this option in a future version
-# class RequiredHeartsForHeartside(Range):
-    """
-    Specify the number of hearts to unlock the heartsides.
-    If this is set higher than the number of maps in the lobby and randomize required hearts is turned off, then this option will be overwritten with the max number of hearts in the lobby.
-    Beginner has 21 hearts.
-    Intermediate has 18 hearts.
-    Advanced has 25 hearts.
-    Expert has 29 hearts.
-    Grandmaster has 18 hearts.
-    """
-    # display_name = "Required Hearts To Unlock Heartside"
-    # range_start = 5
-    # range_end = 50
-
-
 class RequiredHeartsPercentage(Range):
     """
     Specify the percentage of hearts you need to acquire.
-    If this is set higher than the 100 and 'randomize required hearts' is turned off, then this option will be overwritten with the max number of hearts in the lobby.
     Beginner has 21 hearts.
     Intermediate has 18 hearts.
     Advanced has 25 hearts.
@@ -69,9 +52,8 @@ class RequiredHeartsPercentage(Range):
 
 class RandomizeRequiredHearts(Toggle):
     """
-    Turn on heart items to unlock the required hearts for your heartside goal.
+    Randomize heart items required to unlock heartsides into the item pool.
     If this setting is disabled, all required hearts will be at their normal locations (at the end of maps).
-    For example, if Expert HS is your goal, then turning this setting on means required expert hearts will be placed in the item pool.
     Turning it off means that expert hearts will be placed at the end of expert maps.
     """
     display_name = "Randomize Required Hearts"
@@ -80,11 +62,11 @@ class RandomizeRequiredHearts(Toggle):
 class Lobbies(OptionSet):
     """
     The lobbies that will be playable in the world. Options are:
-    Beginner
-    Intermediate
-    Advanced
-    Expert
-    Grandmaster
+    Beginner Lobby
+    Intermediate Lobby
+    Advanced Lobby
+    Expert Lobby
+    Grandmaster Lobby
     """
     display_name = "Lobbies to Include"
     valid_keys = {"Beginner Lobby", "Intermediate Lobby", "Advanced Lobby", "Expert Lobby", "Grandmaster Lobby"}
@@ -108,16 +90,16 @@ class ExcludeMaps(OptionSet):
 class ExcludeDifficulties(OptionSet):
     """
     The difficulties that you would like to exclude from the world.
-    This is meant to give you more granular control if you would like to play, for example, some of GM lobby, but not GM cracked reds.
+    This is meant to give you more granular control if you would like to play.
     If you would only like to play specific lobbies, select them in lobbies.
-    If you would like to exclude heartsides, exclude them individually in Exclude Maps.
+    If you would like to exclude specific heartsides, exclude them individually in Exclude Maps.
     Options are:
     Beginner [Green/Yellow/Red]
     Intermediate [Green/Yellow/Red]
     Advanced [Green/Yellow/Red]
     Expert [Green/Yellow/Red]
     Grandmaster [Green/Yellow/Red/CrackedRed]
-    WARNING: Be careful not to disable too many maps, especially if you have vanilla item randomization on, as it may cause generation failures.
+    WARNING: Be careful not to disable too many maps to avoid generation failure.
     """
     display_name = "Exclude Difficulties"
     valid_keys = {"Beginner Green", "Beginner Yellow", "Beginner Red",
@@ -129,14 +111,14 @@ class ExcludeDifficulties(OptionSet):
     valid_keys_casefold = False
 
 
-class RandomizeVanillaItems(Toggle):
+class StartWithVanillaItems(Toggle):
     """
-    Choose if you want to randomize vanilla items.
+    Choose if you want to start with vanilla items.
     Enabling this locks all vanilla items and requires you to get the associated item before unlocking the item.
-    Generation note: This HIGHLY increases the chance of sphere 1 being heavily restricted, which means generation fails can occur, especially for solo games.
+    This leads to a very restrictive sphere 1.
     Only use this setting if you are okay with that risk, or in big multiworlds.
     """
-    display_name = "Randomize Vanilla Items"
+    display_name = "Start With Vanilla Items"
 
 
 class LogicDifficulty(Choice):
@@ -156,7 +138,6 @@ class MapRando(Choice):
     """
     Choose if you want to randomize map entrances.
     Map Rando is an option that randomizes the locations of entrances to maps. 
-    For example, if both grandmaster lobby and beginner lobby are enabled, the entrance to Pinball Purgatory could be placed at the normal location to enter Azure Caverns.
     This will only randomize maps that are enabled.
     Options:
     None: All maps will be at their default locations.
@@ -193,20 +174,20 @@ class CatSanity(Choice):
 class GymSanity(Toggle):
     """
     Whether to enable gym locations for enabled lobbies.
-    There is a bug in the client that messes with dream blocks. If a location says is not in logic, then dont do it for the gym rooms.
     """
     display_name = "Gymsanity"
 
 
 class SilverSanity(Choice):
     """
-    The difficulty of silvers that you would like to include as locations checks. Options are:
+    The difficulty of silvers that you would like to include as locations checks.
+    Options are:
     None
-    Beginner[Green/Yellow/Red]
-    Intermediate[Green/Yellow/Red]
-    Advanced[Green/Yellow/Red]
-    Expert[Green/Yellow/Red]
-    Grandmaster[Green/Yellow/Red/CrackedRed]
+    Beginner [Green/Yellow/Red]
+    Intermediate [Green/Yellow/Red]
+    Advanced [Green/Yellow/Red]
+    Expert [Green/Yellow/Red]
+    Grandmaster [Green/Yellow/Red/CrackedRed]
     """
     display_name = "Silversanity"
     option_none = 0
@@ -239,7 +220,7 @@ class StrawberryJamOptions(PerGameCommonOptions):
     exclude_maps: ExcludeMaps
     exclude_difficulties: ExcludeDifficulties
     map_rando: MapRando
-    randomize_vanilla_items: RandomizeVanillaItems
+    randomize_vanilla_items: StartWithVanillaItems
     cat_sanity: CatSanity
     gym_sanity: GymSanity
     silver_sanity: SilverSanity
@@ -256,7 +237,7 @@ option_groups = [
     ),
     OptionGroup(
         "Item and Locations",
-        [RandomizeVanillaItems, CatSanity, GymSanity, SilverSanity]
+        [StartWithVanillaItems, CatSanity, GymSanity, SilverSanity]
     )
 ]
 
