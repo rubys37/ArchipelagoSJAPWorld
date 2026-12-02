@@ -19,7 +19,7 @@ class LocationData:
     berry: bool
     clear: bool
     silver: bool
-    cat: bool
+    cat: int
     gym: bool
     logic: list[str]
 
@@ -63,8 +63,12 @@ def create_regular_locations(world: "StrawberryJamWorld") -> dict[str, LocationD
     # first, we iterate through locations and add enabled locations to a dictionary mapping region name to that list
 
     location_types = ["berry", "clear"]
-    if world.options.cat_sanity.value:
-        location_types.append("cat")
+    if world.options.cat_sanity.value == 1:
+        location_types.append("cat1")
+    if world.options.cat_sanity.value == 2:
+        location_types.append("cat2")
+    if world.options.cat_sanity.value == 3:
+        location_types.append("cat3")
     if world.options.gym_sanity.value:
         location_types.append("gym")
     if world.options.silver_sanity.value > world.options.silver_sanity.option_none:
@@ -74,13 +78,23 @@ def create_regular_locations(world: "StrawberryJamWorld") -> dict[str, LocationD
     # i refuse to run into reference problems. even though it wont.
     map_to_location: dict[str, list[LocationData]] = {map_data.name: [].copy() for map_data in world.full_map_data.enabled_maps.values()}
     for location in location_table.values():
-        if location.map_name not in world.full_map_data.enabled_maps:
+        if (location.map_name not in world.full_map_data.enabled_maps and
+            location.map_name not in world.full_map_data.enabled_heartsides and
+            location.map_name not in world.full_map_data.enabled_lobbies):
             continue
         if location.berry or location.clear:
             map_to_location[location.map_name].append(location)
             locations_added[location.map_name] = location
             continue
-        if location.cat and "cat" in location_types:
+        if 0 < location.cat <= 3 and "cat3" in location_types:
+            map_to_location[location.map_name].append(location)
+            locations_added[location.map_name] = location
+            continue
+        elif 0 < location.cat <= 2 and "cat2" in location_types:
+            map_to_location[location.map_name].append(location)
+            locations_added[location.map_name] = location
+            continue
+        elif 0 < location.cat <= 1 and "cat1" in location_types:
             map_to_location[location.map_name].append(location)
             locations_added[location.map_name] = location
             continue

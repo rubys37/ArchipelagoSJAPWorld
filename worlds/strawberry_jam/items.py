@@ -25,17 +25,13 @@ class ItemData:
     @classmethod
     def from_dict(cls, data: dict) -> ItemData:
         classification_str = data["classification"]
-        match classification_str:
-            case "Progression":
-                classification = ItemClassification.progression
-            case "Useful":
-                classification = ItemClassification.useful
-            case "Filler":
-                classification = ItemClassification.filler
-            case "Trap":
-                classification = ItemClassification.trap
-            case _:
-                classification = ItemClassification.filler
+        classification_dict = {
+            "Progression": ItemClassification.progression,
+            "Useful": ItemClassification.useful,
+            "Filler": ItemClassification.filler,
+            "Trap": ItemClassification.trap
+        }
+        classification = classification_dict.get(classification_str, ItemClassification.filler)
 
         return ItemData(name=data["Item Name"],
                         world_id=data["APWorld ID"],

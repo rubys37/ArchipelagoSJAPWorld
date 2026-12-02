@@ -174,8 +174,8 @@ class Maps:
         options: StrawberryJamOptions = world.options
 
         # first, remove based on lobbies by adding to difficulties to exclude
-        enabled_lobbies = options.lobbies.value
-        excluded_difficulties_from_lobbies = self._enabled_lobbies_to_excluded_difficulties(enabled_lobbies)
+        enabled_lobbies_str = options.lobbies.value
+        excluded_difficulties_from_lobbies = self._enabled_lobbies_to_excluded_difficulties(enabled_lobbies_str)
         excluded_difficulties.update(excluded_difficulties_from_lobbies)
 
         # add excluded difficulties from options
@@ -191,9 +191,14 @@ class Maps:
         enabled_maps = self._excluded_maps_to_enabled_maps(excluded_maps)
 
         # add in heartsides and set _enabled_heartsides
-        enabled_heartsides = self._enabled_lobbies_to_heartside(enabled_lobbies)
+        enabled_heartsides = self._enabled_lobbies_to_heartside(enabled_lobbies_str)
         self._enabled_heartsides = enabled_heartsides
         enabled_maps.update(enabled_heartsides)
+
+        # add in lobbies and set _enabled_lobbies
+        enabled_lobbies = {self.map_data[i] for i in enabled_lobbies_str}
+        self._enabled_lobbies = enabled_lobbies
+        enabled_maps.update(enabled_lobbies)
 
         # set _enabled_maps
         self._enabled_maps = enabled_maps
@@ -202,8 +207,7 @@ class Maps:
         enabled_difficulties = self._enabled_maps_to_enabled_difficulties(enabled_maps)
         self._enabled_difficulties = enabled_difficulties.copy()
 
-        # set _enabled_lobbies
-        self._enabled_lobbies = {self.map_data[i] for i in enabled_lobbies}
+
 
         self._set_enabled_maps_ran = True
 
@@ -256,7 +260,7 @@ class Maps:
                 raise KeyError("Goal heartside not found in enabled maps. It is probably in the map veto list. Please fix your YAML.")
 
         elif options.goal_condition.value == options.goal_condition.option_all_heartsides:
-            goal_maps.extend(self.enabled_heartsides)
+            goal_maps.extend(self.enabled_heartsides.values())
         return goal_maps
 
 

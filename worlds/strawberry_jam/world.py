@@ -118,8 +118,11 @@ class StrawberryJamWorld(World):
 
         slot_data["goal_maps"] = [i.SID for i in self.goal_maps]
 
-        slot_data["allowed_maps"] = [i.SID for i in self.full_map_data.enabled_maps.values()]
-        slot_data["allowed_maps"].extend([i.SID for i in self.full_map_data.enabled_heartsides.values()])
+        allowed_map_sids = set()
+        allowed_map_sids.update({i.SID for i in self.full_map_data.enabled_maps.values()})
+        allowed_map_sids.update({i.SID for i in self.full_map_data.enabled_heartsides.values()})
+        allowed_map_sids.update({i.SID for i in self.full_map_data.enabled_lobbies.values()})
+        slot_data["allowed_maps"] = list(allowed_map_sids)
 
         slot_data["enabled_difficulties"] = self.full_map_data.enabled_difficulties
 

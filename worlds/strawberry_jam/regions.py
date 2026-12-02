@@ -72,11 +72,8 @@ def create_all_regions(world: "StrawberryJamWorld") -> dict[str, Region]:
 
     regions = [overworld]
 
-    enabled_lobbies = maps.enabled_lobbies.values()
     enabled_maps = maps.enabled_maps.values()
 
-    for lobby in enabled_lobbies:
-        regions.append(Region(lobby.name, world.player, world.multiworld))
     for map_data in enabled_maps:
         regions.append(get_region_from_map_object(world, map_data))
 
@@ -124,8 +121,8 @@ def er_handler(world: "StrawberryJamWorld", entrances_data: list[MapEntranceData
     disconnect_entrances_for_randomization(entrances_data)
     # taken from the docs page about entrance randomization
     def randomize_within_same_group(group: int) -> list[int]:
-        return [2] if group == 1 else [1]
-        return [group]
+        group_targets = {0: [0], 1: [2], 2: [1]}
+        return group_targets[group]
     identity_group_lookup = bake_target_group_lookup(world, randomize_within_same_group)
     return randomize_entrances(world, True, identity_group_lookup)
 

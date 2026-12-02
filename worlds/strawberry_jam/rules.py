@@ -55,7 +55,7 @@ def set_all_entrance_rules(world: "StrawberryJamWorld") -> None:
 
 def set_basic_location_rules(world: "StrawberryJamWorld") -> None:
     for location_data in world.added_locations.values():
-        if not location_data.logic:
+        if len(location_data.logic) == 0:
             world.set_rule(world.get_location(location_data.name), lambda state: True)
             continue
 
