@@ -10,7 +10,7 @@ if TYPE_CHECKING:
     from BaseClasses import Region
     from entrance_rando import ERPlacementState
     from .maps import MapData
-    from .items import ItemData
+    from .items import ItemData, StrawberryJamItem
     from .regions import MapEntranceData
     from .locations import LocationData
 
@@ -35,8 +35,9 @@ class StrawberryJamWorld(World):
 
     full_map_data = maps.Maps()
     map_entrance_data: dict["MapData", "MapEntranceData"]
-    required_hearts_dict: dict["MapData", int]
+    required_hearts_dict: dict[str, int]
     added_items: dict[str, "ItemData"]
+    added_mw_items: set["StrawberryJamItem"]
     added_locations: dict[str, "LocationData"]
     added_events: dict[str, list[str]]
     er_placements: dict["MapData", "MapData"]
@@ -64,7 +65,7 @@ class StrawberryJamWorld(World):
 
 
     def create_items(self) -> None:
-        self.added_items = items.create_all_items(self)
+        items.create_all_items(self)
 
 
     def set_rules(self) -> None:
@@ -100,21 +101,17 @@ class StrawberryJamWorld(World):
             self.multiworld.spoiler.set_entrance(map_entrance.name + " entrance", mapped_map.name, "entrance", self.player)
 
 
-    # There may be data that the game client will need to modify the behavior of the game.
-    # This is what slot_data exists for. Upon every client connection, the slot's slot_data is sent to the client.
-    # slot_data is just a dictionary using basic types, that will be converted to json when sent to the client.
     def fill_slot_data(self) -> Mapping[str, Any]:
-        # If you need access to the player's chosen options on the client side, there is a helper for that.
+        # universal tracker requires us to put all options in slot data. we can do this in 2 steps to demonstrate this.
         slot_data: dict[str, object] = self.options.as_dict(
             "cat_sanity", "gym_sanity", "silver_sanity"
         )
 
         slot_data["heartside_heart_requirements"] = {
-            self.full_map_data.HEARTSIDE_NAME_TO_LOBBY_NUMBER[map_data.name]: heart_number
-            for map_data, heart_number in self.required_hearts_dict.items()}
+            maps.Maps.HEARTSIDES.index(heartside_name): heart_number
+            for heartside_name, heart_number in self.required_hearts_dict.items()}
 
-        slot_data["randomized_interactables"] = (
-            [i.world_id for i in items.get_added_vanilla(list(self.added_items.values()))])
+        slot_data["unrandomized_interactables"] = items.get_unrandomized_mw_items(self.added_mw_items)
 
         slot_data["goal_maps"] = [i.SID for i in self.goal_maps]
 

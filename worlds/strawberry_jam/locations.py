@@ -6,6 +6,7 @@ import pickle
 from typing import TYPE_CHECKING
 
 from BaseClasses import ItemClassification, Location
+from .maps import Maps
 
 if TYPE_CHECKING:
     from .world import StrawberryJamWorld
@@ -18,7 +19,7 @@ class LocationData:
     world_id: int
     berry: bool
     clear: bool
-    silver: bool
+    silver: int
     cat: int
     gym: bool
     logic: list[str]
@@ -60,69 +61,75 @@ def get_location_names_with_ids(location_names: list[str]) -> dict[str, int | No
 
 
 def create_regular_locations(world: "StrawberryJamWorld") -> dict[str, LocationData]:
-    # first, we iterate through locations and add enabled locations to a dictionary mapping region name to that list
-
-    location_types = ["berry", "clear"]
-    if world.options.cat_sanity.value == 1:
-        location_types.append("cat1")
-    if world.options.cat_sanity.value == 2:
-        location_types.append("cat2")
-    if world.options.cat_sanity.value == 3:
-        location_types.append("cat3")
-    if world.options.gym_sanity.value:
-        location_types.append("gym")
-    if world.options.silver_sanity.value > world.options.silver_sanity.option_none:
-        location_types.append("silver")
-
     locations_added: dict[str, LocationData] = {}
-    # i refuse to run into reference problems. even though it wont.
-    map_to_location: dict[str, list[LocationData]] = {map_data.name: [].copy() for map_data in world.full_map_data.enabled_maps.values()}
-    for location in location_table.values():
-        if (location.map_name not in world.full_map_data.enabled_maps and
-            location.map_name not in world.full_map_data.enabled_heartsides and
-            location.map_name not in world.full_map_data.enabled_lobbies):
-            continue
-        if location.berry or location.clear:
-            map_to_location[location.map_name].append(location)
-            locations_added[location.map_name] = location
-            continue
-        if 0 < location.cat <= 3 and "cat3" in location_types:
-            map_to_location[location.map_name].append(location)
-            locations_added[location.map_name] = location
-            continue
-        elif 0 < location.cat <= 2 and "cat2" in location_types:
-            map_to_location[location.map_name].append(location)
-            locations_added[location.map_name] = location
-            continue
-        elif 0 < location.cat <= 1 and "cat1" in location_types:
-            map_to_location[location.map_name].append(location)
-            locations_added[location.map_name] = location
-            continue
-        if location.gym and "gym" in location_types:
-            map_to_location[location.map_name].append(location)
-            locations_added[location.map_name] = location
-            continue
-        if location.silver and "silver" in location_types:
-            max_silver_difficulty = world.options.silver_sanity.value
-            map_name = location.map_name
-            map_data = world.full_map_data.enabled_maps[map_name]
-            if not map_data.difficulty <= max_silver_difficulty:
-                continue
-            map_to_location[location.map_name].append(location)
-            locations_added[location.map_name] = location
-            continue
 
+    map_to_location = filter_locations_by_options(world)
+
+    add_heart_to_clear = not world.options.randomize_required_hearts.value
     for region_name, locations in map_to_location.items():
         region = world.get_region(region_name)
-        location_names = [i.name for i in locations]
-        locations_str_to_ids = get_location_names_with_ids(location_names)
+        location_names = list()
 
-        region.add_locations(locations_str_to_ids)
+        for location in locations:
+            locations_added[location.name] = location
+
+            # if the location is a clear AND we are not randomizing hearts, it goes down a separate pipeline.
+            if not (location.clear and add_heart_to_clear):
+                location_names.append(location.name)
+                continue
+
+            # heart pipeline: create the location, then create the heart item and place it at that location.
+            map_data = world.full_map_data.enabled_maps[location.map_name]
+            # there's 2 types of clears we do not want this set placement for. those are heartsides and prologue.
+            if map_data.heartside or map_data.difficulty == 0:
+                location_names.append(location.name)
+                continue
+            mw_location = StrawberryJamLocation(world.player, location.name, location.world_id, region)
+            heart_name = Maps.convert(map_data.connecting_lobby, Maps.LOBBIES, Maps.HEARTS)
+            mw_location.place_locked_item(world.create_item(heart_name))
+            region.locations.append(mw_location)
+
+
+        locations_str_to_ids = get_location_names_with_ids(location_names)
+        region.add_locations(locations_str_to_ids, StrawberryJamLocation)
 
     return locations_added
 
 
+def filter_locations_by_options(world: StrawberryJamWorld) -> dict[str, list[LocationData]]:
+    """
+    Filters locations by items and returns a list of locations mapped to the region name that they reside in.
+    """
+    location_types = {"berry": True,
+                      "clear": True,
+                      "cat": world.options.cat_sanity.value,
+                      "gym": world.options.gym_sanity.value,
+                      "silver": world.options.silver_sanity.value}
+
+    # this just makes an empty list of LocationData for each region
+    map_to_location: dict[str, list[LocationData]] = {map_data.name: list() for map_data in
+                                                      world.full_map_data.enabled_maps.values()}
+
+    for location in location_table.values():
+        if location.map_name not in world.full_map_data.enabled_maps:
+            continue
+
+        if (location.berry or
+                location.clear or
+                (1 <= location.cat <= location_types["cat"]) or
+                (location.gym and "gym" in location_types) or
+                (1 <= location.silver <= location_types["silver"])
+        ):
+            map_to_location[location.map_name].append(location)
+            continue
+
+    return map_to_location
+
+
 def create_heartside_goal(world: "StrawberryJamWorld") -> dict[str, list[str]]:
+    """
+    This creates the events required for heartside goals.
+    """
     goal_heartsides = world.goal_maps
     part_heartside_count = 0
     events_added: dict[str, list[str]] = {}
@@ -147,3 +154,5 @@ def create_heartside_goal(world: "StrawberryJamWorld") -> dict[str, list[str]]:
     overworld.add_event("Clear All Goal Heartsides", "Victory", lambda state: state.has("Part-Goal", world.player, count=part_heartside_count))
 
     return events_added
+
+

@@ -94,6 +94,8 @@ def connect_initial_regions(world: "StrawberryJamWorld") -> None:
     prologue_entrance = overworld.connect(prologue, "Prologue Entrance")
     prologue_exit.randomization_group = 0  # this is set by default, but its okay, i want to be verbose
     prologue_entrance.randomization_group = 0  # this is important because group 0 entrances are not randomized.
+    # though tbh, they probably dont get randomized anyways because uhhhhh. they dont get disconnected.
+    # oh well. nothing wrong with being thorough.
 
     # connect lobby regions
     enabled_lobbies = [region for region in world.get_regions() if "Lobby" in region.name]

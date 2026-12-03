@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING
 
 from rule_builder.options import OptionFilter
 from rule_builder.rules import Has, HasAll, Rule
+from .maps import Maps
 
 if TYPE_CHECKING:
     from .world import StrawberryJamWorld
@@ -23,13 +24,21 @@ def set_all_rules(world: "StrawberryJamWorld") -> None:
     set_completion_condition(world)
 
 
-def set_required_hearts(world: "StrawberryJamWorld") -> dict[MapData, int]:
-    required_hearts_dict: dict[MapData, int] = {}
-    for heartside_name, heartside_data in world.full_map_data.enabled_heartsides.items():
-        initial_required_hearts = world.full_map_data.DEFAULT_REQUIRED_HEARTS_FOR_HEARTSIDE[heartside_data.name]
-        percent_required_hearts = world.options.required_heart_percentage.value / 100
-        required_hearts = math.ceil(initial_required_hearts * percent_required_hearts)
-        required_hearts_dict[heartside_data] = required_hearts
+def set_required_hearts(world: "StrawberryJamWorld") -> dict[str, int]:
+    required_hearts_dict: dict[str, int] = {heartside_name: 0 for heartside_name in Maps.HEARTSIDES
+                                            if heartside_name in world.full_map_data.enabled_heartsides}
+    for map_data in world.full_map_data.enabled_maps.values():
+        if not map_data.main_map:
+            continue
+        heartside_name = Maps.convert(map_data.connecting_lobby, Maps.LOBBIES, Maps.HEARTSIDES)
+        required_hearts_dict[heartside_name] += 1
+
+    # adjust for percentage required hearts
+    percent_required_hearts = world.options.required_heart_percentage.value / 100
+    for heartside_name, required_hearts in required_hearts_dict.items():
+        required_hearts = math.ceil(required_hearts * percent_required_hearts)
+        required_hearts_dict[heartside_name] = required_hearts
+
     return required_hearts_dict
 
 
@@ -42,11 +51,13 @@ def set_all_entrance_rules(world: "StrawberryJamWorld") -> None:
             entrance_in = entrance_data.entrance_in
             has_required_difficulty = Has("Progressive Difficulty", count=difficulty_index)
             world.set_rule(entrance_in, has_required_difficulty)
+            continue
 
         if map_data.heartside:
             # get adjusted required hearts
-            required_hearts = world.required_hearts_dict[map_data]
-            heart_name = world.full_map_data.HEARTSIDE_NAME_TO_HEART_NAME[map_data.name]
+            required_hearts = world.required_hearts_dict[map_data.name]
+            lobby_name = map_data.connecting_lobby
+            heart_name = Maps.convert(lobby_name, Maps.LOBBIES, Maps.HEARTS)
 
             entrance_in = entrance_data.entrance_in
             has_required_hearts = Has(heart_name, count=required_hearts)

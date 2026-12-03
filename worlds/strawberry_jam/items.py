@@ -4,8 +4,10 @@ import math
 from typing import TYPE_CHECKING
 from BaseClasses import Item, ItemClassification
 import pickle
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import pkgutil
+
+from .maps import Maps
 
 if TYPE_CHECKING:
     from .world import StrawberryJamWorld
@@ -21,6 +23,7 @@ class ItemData:
     world_id: int
     classification: ItemClassification
     vanilla: bool
+    mw_items: list[StrawberryJamItem] = field(default_factory=list)
 
     @classmethod
     def from_dict(cls, data: dict) -> ItemData:
@@ -39,9 +42,11 @@ class ItemData:
                         vanilla=data["Vanilla"])
 
 pickled_item_data = pkgutil.get_data(__name__, "data/SJArchipelago_Tables - ItemIDs.pickle")
-item_table = pickle.loads(pickled_item_data)
-item_table : dict[str, ItemData] = {i: ItemData.from_dict(j) for i, j in item_table.items()}
+item_table_pickle = pickle.loads(pickled_item_data)
+item_table : dict[str, ItemData] = {i: ItemData.from_dict(j) for i, j in item_table_pickle.items()}
 filler_items: list[ItemData] = [i for i in item_table.values() if i.classification == ItemClassification.filler]
+vanilla_items: dict[str, ItemData] = {i.name: i for i in item_table.values() if i.vanilla}
+
 
 
 def get_random_filler_item_name(world: "StrawberryJamWorld") -> str:
@@ -53,47 +58,62 @@ def create_item_with_correct_classification(world: "StrawberryJamWorld", name: s
     return StrawberryJamItem(name, item_data.classification, item_data.world_id, world.player)
 
 
-def create_all_items(world: "StrawberryJamWorld") -> dict[str, ItemData]:
+def create_all_items(world: "StrawberryJamWorld") -> None:
     itempool: list[StrawberryJamItem | Item] = []
+    added_items: list[ItemData] = []
 
     logic_items = set()
     for location in world.added_locations.values():
         if location.logic:
             logic_items.update(set(location.logic))
 
-    vanilla_items: list[str] = []
-    added_items: list[ItemData] = []
+
     # add progression items required for logic
     for item_name in logic_items:
         item_data = item_table[item_name]
         added_items.append(item_data)
-        itempool.append(world.create_item(item_data.name))
-        if item_data.vanilla:
-            vanilla_items.append(item_data.name)
 
-    # add required hearts
-    for heartside_data, required_hearts in world.required_hearts_dict.items():
-        heart_name = world.full_map_data.HEARTSIDE_NAME_TO_HEART_NAME[heartside_data.name]
-        heart_item_data = item_table[heart_name]
-        available_hearts = math.ceil(required_hearts * 1.1)
-        for _ in range(available_hearts):
-            added_items.append(heart_item_data)
-            itempool.append(world.create_item(heart_name))
 
+    # add required hearts. these are only created for the item pool if options.randomize_required_hearts is true.
+    # otherwise, they were created in locations.
+    if world.options.randomize_required_hearts.value:
+
+        for heartside_name, required_hearts in world.required_hearts_dict.items():
+            heart_name = Maps.convert(heartside_name, Maps.HEARTSIDES, Maps.HEARTS)
+            heart_item_data = item_table[heart_name]
+
+            # we need a multiplier. maybe this becomes an option at some point
+            multiplier = 1.1
+
+            available_hearts = math.ceil(required_hearts * multiplier)
+            for _ in range(available_hearts):
+                added_items.append(heart_item_data)
+
+
+    # add in required progressive difficulties
     required_difficulties = len(world.full_map_data.enabled_difficulties)
     available_progressive_difficulties = math.ceil(required_difficulties * 1.1)
     progressive_difficulty_data = item_table["Progressive Difficulty"]
     for _ in range(available_progressive_difficulties):
         added_items.append(progressive_difficulty_data)
-        itempool.append(world.create_item("Progressive Difficulty"))
 
-    # creating filler
+
+    # add items from added_items to itempool:
+    for item in added_items:
+        mw_item = world.create_item(item.name)
+        itempool.append(mw_item)
+
+
+    # creating filler and adding to itempool
     number_of_items = len(itempool)
     number_of_unfilled_locations = len(world.multiworld.get_unfilled_locations(world.player))
     needed_number_of_filler_items = number_of_unfilled_locations - number_of_items
     itempool += [world.create_filler() for _ in range(needed_number_of_filler_items)]
 
+
+    # add itempool to multiworld
     world.multiworld.itempool += itempool
+
 
     # we want to push a certain amount of vanilla items, rounding up.
     # get StrawberryJamItem instead of ItemData
@@ -105,8 +125,13 @@ def create_all_items(world: "StrawberryJamWorld") -> dict[str, ItemData]:
         precollection_items.remove(item)
         world.push_precollected(item)
 
-    return {i.name: i for i in added_items}
+
+    world.added_mw_items = {i for i in itempool if type(i) is StrawberryJamItem}
+    world.added_items = {i.name: i for i in added_items}
 
 
-def get_added_vanilla(item_data: list[ItemData]):
-    return [i for i in item_data if i.vanilla]
+def get_unrandomized_mw_items(added_mw_items: set[StrawberryJamItem]) -> set[int]:
+    interactables = {item_data.world_id for item_data in item_table.values() if item_data.world_id < 1000}
+    added_interactables = {item.code for item in added_mw_items if item.code and item.code < 1000}
+    unrandomized_interactables = interactables - added_interactables
+    return unrandomized_interactables
