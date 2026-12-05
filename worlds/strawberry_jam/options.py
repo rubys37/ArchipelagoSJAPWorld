@@ -10,7 +10,7 @@ if TYPE_CHECKING:
 
 class GoalCondition(Choice):
     """
-    The goal for the archipelago. Options:
+    The goal for this slot. Options:
     Heartside: Complete a specified heartside (specified below).
     AllHeartsides: Complete all enabled heartsides.
     """
@@ -23,7 +23,7 @@ class GoalCondition(Choice):
 class GoalHeartside(Choice):
     """
     Specify the goal heartside. Only affects anything if you have goal condition set to 'Heartside'.
-    If you set this to a heartside from a lobby that has under 5 playable maps, generation will fail.
+    Setting this to a heartside from a lobby with a disabled difficulty will fail generation.
     """
     display_name = "Goal Heartside"
     option_blueberry_bay = 0
@@ -42,7 +42,7 @@ class RequiredHeartsPercentage(Range):
     Advanced has 25 hearts.
     Expert has 29 hearts.
     Grandmaster has 18 hearts.
-    These numbers are the baseline. The actual required hearts is the number of maps in the lobby that you have enabled.
+    The actual base required hearts is # maps that are enabled in the lobby.
     """
     display_name = "Required Hearts Percentage"
     range_start = 50
@@ -53,8 +53,9 @@ class RequiredHeartsPercentage(Range):
 class RandomizeRequiredHearts(Toggle):
     """
     Randomize heart items required to unlock heartsides into the item pool.
-    If this setting is disabled, all required hearts will be at their normal locations (at the end of maps).
+    If disabled, all required hearts will be at the end of maps.
     Turning it off means that expert hearts will be placed at the end of expert maps.
+    This happens regardless of map randomization (due to APWorld restrictions).
     """
     display_name = "Randomize Required Hearts"
 
@@ -76,13 +77,13 @@ class Lobbies(OptionSet):
 
 class ExcludeMaps(OptionSet):
     """
-    The maps that you would like to exclude from the world. Enter any map name here.
-    WARNING: Be careful not to disable too many maps, especially if you have vanilla item randomization on, as it may cause generation failures.
+    The maps that you would like to exclude from the world.
+    Enter any map/gym name here. Be careful not to disable too many maps.
     """
     display_name = "Excluded Maps"
     valid_keys = {'Beginner Gym', 'Forest Path', "If my 'driveway' almost did you in...", 'Azure Caverns', 'Cassette Cliffs', 'Soap', 'Loopy Lagoon', 'Over the City', 'Troposphere', 'Switchtube Vista', 'Potential for Anything', 'A Gift From the Stars', 'Collapsing Skyline', 'Strawberry Orchard', 'Midnight Spire', 'paint', 'Seeing is Believing', 'Dropzle', 'Rose Garden', 'Treehive', 'The Squeeze', 'Coresaken City', 'Blueberry Bay',
-                  'Intermediate Gym', 'Sleeping Under Stars', 'Square the Circle', 'Frosted Fragments', 'Deep Blue', 'Vertigo', 'EAT GIRL', 'Honeyzip Inc.', 'Temple of a thousand skies', 'In Filtration', 'Supernautica', 'Fifth Demension', 'Midnight Monsoon', 'Low-G Botany', 'The Tower', 'Pufferfish Transportation Co.', 'Sea of Soup', 'Construction Conundrum', 'Pointless Machines', 'Raspberry Roots',
-                  'Advanced Gym', 'Sands of Time', 'Jellyfish Sanctum', 'Toggle Theory', 'Slime Time', 'Superstructure', 'Lethal Laser Laboratory', 'Starry Ruins', 'The Tower (XVI)', 'Starlight Station', 'Tectonic Trenches', 'Golden Dawn', 'Dusk City', 'Forest Rush', 'Synapse', 'Undergrowth', 'Lost Woods', 'Attack of the Clone', 'The Lab', "Belated Valentine's Day", 'Thinking With Portals', 'Bee Berserk', "Java's Crypt", 'Rightside-Down Cavern', 'Call of the Void', 'Raindrops on Roses', 'Mango Mesa',
+                  'Intermediate Gym', 'Sleeping Under Stars', 'Square the Circle', 'Frosted Fragments', 'Deep Blue', 'Vertigo', 'EAT GIRL', 'Honeyzip Inc.', 'Temple of a Thousand Skies', 'In Filtration', 'Supernautica', 'Fifth Demension', 'Midnight Monsoon', 'Low-G Botany', 'The Tower', 'Pufferfish Transportation Co.', 'Sea of Soup', 'Construction Conundrum', 'Pointless Machines', 'Raspberry Roots',
+                  'Advanced Gym', 'Sands of Time', 'Jellyfish Sanctum', 'Toggle Theory', 'Slime Time!', 'Superstructure', 'Lethal Laser Laboratory', 'Starry Ruins', 'The Tower (XVI)', 'Starlight Station', 'Tectonic Trenches', 'Golden Dawn', 'Dusk City', 'Forest Rush', 'Synapse', 'Undergrowth', 'Lost Woods', 'Attack of the Clone', 'The Lab', "Belated Valentine's Day", 'Thinking With Portals', 'Bee Berserk', "Java's Crypt", 'Rightside-Down Cavern', 'Call of the Void', 'Raindrops on Roses', 'Mango Mesa',
                   'Expert Gym', 'A Change in Direction', 'Flying Battery', 'Skyline Usurper', 'Chromatic Complex', 'Fortress Fall', 'The Core Problem', 'Psychokinetic', "Garden of Khu'tara", 'Overgrown Linn', 'Clockwork', 'Plasma Reactor', 'Narrow Hollow', 'Hydroshock', 'FLOATING POINT', 'Storm Runner', 'Summit Down-Side', 'Time Trouble', 'Subway Neon', 'Hypnagogia', 'Meaningless Contraptions', 'Ethereal Ascension', 'Vinculum', 'Golden Alleyway', 'Mosaic Garden', 'System.InvalidMapException', 'Lunar Pagoda', 'Caper Cavortion', 'Madeline: The Bubble', 'Polaris', 'Starfruit Supernova',
                   'Grandmaster Gym', 'Superluminary', 'Belly of the Beast', 'World Abyss', 'Cycle Madness B-Side', 'Stellar Odyssey', '74', 'Shattersong', 'Ivory', 'summit', 'Pinball Purgatory', 'Cave of the Crimson Sky', 'The Solar Express', 'Flipside Cliffside', 'Lava Layer', 'kevintechspam.bin', 'Nelumbo', 'Drifting Deep', 'Fractured Iridescence', 'Passionfruit Pantheon'}
 
@@ -92,7 +93,8 @@ class ExcludeDifficulties(OptionSet):
     The difficulties that you would like to exclude from the world.
     This is meant to give you more granular control if you would like to play.
     If you would only like to play specific lobbies, select them in lobbies.
-    If you would like to exclude specific heartsides, exclude them individually in Exclude Maps.
+    If you exclude any difficulty in a lobby, its lobby's heartside will NOT be playable.
+    If you want to exclude a map without excluding its heartside, use exclude maps.
     Options are:
     Beginner [Green/Yellow/Red]
     Intermediate [Green/Yellow/Red]
@@ -114,7 +116,8 @@ class ExcludeDifficulties(OptionSet):
 class MapRando(Choice):
     """
     Choose if you want to randomize map entrances.
-    Map Rando is an option that randomizes the locations of entrances to maps.
+    Map Rando is an option that randomizes the entrances to maps.
+    Ex: Forest Path could be placed at the entrance to Pumber.
     This will only randomize maps that are enabled.
     Options:
     None: All maps will be at their default locations.
@@ -132,7 +135,7 @@ class VanillaItemsStartingPercentage(Range):
     """
     Choose if you want to start with a certain percentage of vanilla items.
     100(%) means you will start with all vanilla items.
-    Enabling this locks all vanilla items and requires you to get the associated item before unlocking the item.
+    Setting lower than 100 means a percentage of vanilla items will be locked.
     """
     display_name = "Vanilla Items Starting Percentage"
     range_start = 0
@@ -152,6 +155,15 @@ class LogicDifficulty(Choice):
     display_name = "Logic Difficulty"
     option_intended = 0
     default = option_intended
+
+
+class CollectOnHeartsideComplete(Toggle):
+    """
+    When you complete the heartside for a lobby, all location checks in the lobby will be sent out.
+    Note: if map_rando is on, this completes locations randomized to be located in the corresponding lobby.
+    This interaction is not considered in logic (Due to APWorld Restrictions).
+    """
+    display_name = "Collect on Heartside Complete"
 
 
 class CatSanity(Choice):
@@ -255,29 +267,67 @@ class OptionsHelper:
         GoalHeartside.option_passionfruit_pantheon: "Passionfruit Pantheon"}
 
     @staticmethod
-    def check_options(world: "StrawberryJamWorld"):
+    def check_options(world: "StrawberryJamWorld") -> bool:
+        """
+        Checks the options.
+        If any options are modified that necessitate regenerating the list of enabled_maps, returns false.
+        If options checks succeed, returns true.
+        This function should only return false on YAMLs that are made poorly.
+        Also, worth nothing that maybe some of these checks can move to set_enabled_maps.
+        I chose against that for now for organization.
+        """
         options = world.options
-        if options.required_heart_percentage.value > 100 and not options.randomize_required_hearts.value:
-            logging.warning("Strawberry Jam: Required Heart Percentage set above 100 without randomizing required hearts. "
-                            "Setting required hearts percentage to 100...")
-            options.randomize_required_hearts.value = 100
-
         map_data = world.full_map_data
-        enabled_heartsides = [i for i in map_data.enabled_maps.values() if i.heartside]
-        if len(enabled_heartsides) < 1 and (
+
+        succeeded = True
+        # check heartsides
+        if len(map_data.enabled_heartsides) < 1 and (
                 options.goal_condition.value == options.goal_condition.option_all_heartsides or
                 options.goal_condition.value == options.goal_condition.option_heartside):
             raise OptionError("No enabled heartsides found. The goal set requires at least one enabled heartside.")
 
-        if len(map_data.enabled_maps) < 1:
-            raise OptionError("No enabled maps found.")
+        # check if there are enough enabled maps
+        if len(map_data.enabled_maps) < 10:
+            raise OptionError("Not enough enabled maps found. You need at least 10 usually to play.")
 
+        # check if goal heartside is enabled
         if options.goal_condition.value == options.goal_condition.option_heartside:
             goal_name = OptionsHelper.option_to_heartside[options.goal_heartside.value]
             if goal_name in options.exclude_maps.value:
                 raise OptionError("Goal heartside found in veto list. Fix your yaml.")
-            if goal_name not in world.full_map_data.enabled_heartsides or goal_name not in world.full_map_data.enabled_maps:
-                raise OptionError("Goal heartside not enabled. Fix your yaml, or it might be ruby, who knows.")
+            if goal_name not in world.full_map_data.enabled_heartsides:
+                raise OptionError("Goal heartside not enabled. This could be because you excluded a difficulty in that lobby. "
+                                  "Fix your yaml, please.")
 
-        # TODO: add more options checks here. i cant be bothered rn.
+        # check if excluded maps make up an entire difficulty and exclude it.
+        enabled_difficulties = {i.difficulty for i in map_data.enabled_maps.values()}
+        enabled_difficulties.remove(0)
+        map_vetoed_difficulties = set(map_data.enabled_difficulties) - enabled_difficulties
+        if len(map_vetoed_difficulties) != 0:
+            succeeded = False
+            logging.warning(f"Strawberry Jam: Map exclusions include all maps of difficulty(ies) {map_vetoed_difficulties}. "
+                            "Setting excluded difficulties to include those difficulties...")
+            for difficulty_color, difficulty_int in map_data.DIFFICULTY_COLOR_TO_INT:
+                if difficulty_int not in map_vetoed_difficulties:
+                    continue
+                options.exclude_difficulties.value.add(difficulty_color)
+
+        # check if excluded difficulties make up an entire lobby and exclude it.
+        enabled_lobbies = set(map_data.DIFFICULTY_TO_LOBBY[difficulty] for difficulty in map_data.enabled_difficulties)
+        difficulty_vetoed_lobbies = set(map_data.enabled_lobbies.keys()) - enabled_lobbies
+        if len(difficulty_vetoed_lobbies) > 1:
+            succeeded = False
+            logging.warning(f"Strawberry Jam: Difficulty exclusions include all difficulties of lobby(ies) {difficulty_vetoed_lobbies}. "
+                            "Setting enabled lobbies to include those lobbies...")
+            for lobby in difficulty_vetoed_lobbies:
+                options.lobbies.value.remove(lobby)
+
+        # check required hearts percent to make sure that logic doesnt expect more hearts than exist.
+        if options.required_heart_percentage.value > 100 and not options.randomize_required_hearts.value:
+            logging.warning(
+                "Strawberry Jam: Required Heart Percentage set above 100 without randomizing required hearts. "
+                "Setting required hearts percentage to 100...")
+            options.randomize_required_hearts.value = 100
+
+        return succeeded
 

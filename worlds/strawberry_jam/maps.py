@@ -20,13 +20,16 @@ class MapData:
     main_map: bool
     connecting_lobby: str
 
+
     def __cmp__(self, other):
         if type(other) is not MapData:
             return False
         return self.SID == other.SID
 
+
     def __hash__(self) -> int:
         return hash(self.SID)
+
 
     @classmethod
     def from_dict(cls, data: dict):
@@ -158,6 +161,7 @@ class Maps:
             return result
         return inner
 
+
     @property
     @_check_set_enabled_maps_ran
     def enabled_maps(self) -> dict[str, MapData]:
@@ -168,10 +172,12 @@ class Maps:
             self._enabled_maps = {i.name: i for i in self._enabled_maps_set}
         return self._enabled_maps
 
+
     @property
     @_check_set_enabled_maps_ran
     def enabled_difficulties(self) -> list[int]:
         return self._enabled_difficulties
+
 
     @property
     @_check_set_enabled_maps_ran
@@ -179,6 +185,7 @@ class Maps:
         if len(self._enabled_lobbies) == 0:
             self._enabled_lobbies = {i.name: i for i in self._enabled_lobbies_set}
         return self._enabled_lobbies
+
 
     @property
     @_check_set_enabled_maps_ran
@@ -219,6 +226,10 @@ class Maps:
         # get enabled maps by subtracting excluded maps
         enabled_maps = self._excluded_maps_to_enabled_maps(excluded_maps)
 
+        # set _enabled_difficulties - must occur before adding heartsides.
+        enabled_difficulties = self._enabled_maps_to_enabled_difficulties(enabled_maps)
+        self._enabled_difficulties = enabled_difficulties.copy()
+
         # add in heartsides to enabled maps and set _enabled_heartsides
         enabled_heartsides = self._enabled_lobbies_to_heartside(enabled_lobbies_str)
         self._enabled_heartsides_set = enabled_heartsides
@@ -232,12 +243,9 @@ class Maps:
         # set _enabled_maps
         self._enabled_maps_set = enabled_maps
 
-        # set _enabled_difficulties
-        enabled_difficulties = self._enabled_maps_to_enabled_difficulties(enabled_maps)
-        self._enabled_difficulties = enabled_difficulties.copy()
-
         # make properties accessible
         self._set_enabled_maps_ran = True
+
 
     def _enabled_lobbies_to_excluded_difficulties(self, enabled_lobbies: set[str]):
         excluded_difficulties = set()
@@ -247,6 +255,7 @@ class Maps:
             excluded_difficulties.update(set(self.convert(lobby, self.LOBBIES, self.LOBBY_DIFFICULTIES)))
         return excluded_difficulties
 
+
     def _convert_difficulties_to_maps(self, excluded_difficulties: set[int]) -> set[MapData]:
         maps_to_exclude = set()
         for mapdata in self.map_data.values():
@@ -254,6 +263,7 @@ class Maps:
                 maps_to_exclude.add(mapdata)
 
         return maps_to_exclude
+
 
     def _excluded_maps_to_enabled_maps(self, excluded_maps: set[MapData]):
         """
@@ -266,9 +276,25 @@ class Maps:
         enabled_maps = {i for i in enabled_maps if not i.lobby and not i.heartside}
         return enabled_maps
 
+
     def _enabled_lobbies_to_heartside(self, enabled_lobbies: set[str]) -> set[MapData]:
-        enabled_heartside_difficulties = {self.convert(i, self.LOBBIES, self.HEARTSIDE_DIFFICULTIES) for i in enabled_lobbies}
-        return {i for i in self.map_data.values() if i.heartside and i.difficulty in enabled_heartside_difficulties}
+
+        # we need to disable heartsides where any difficulty is inactive.
+        enabled_difficulties_naive: dict[str, list[int]] = {i: self.convert(i, self.LOBBIES, self.LOBBY_DIFFICULTIES) for i in enabled_lobbies}
+        lobbies_with_heartside = {i: self.convert(i, self.LOBBIES, self.HEARTSIDE_DIFFICULTIES) for i in enabled_lobbies}
+
+        for lobby, enabled_difficulties in enabled_difficulties_naive.items():
+
+            # check if all difficulties from lobby are in enabled_difficulties:
+            if set(enabled_difficulties).issubset(self._enabled_difficulties):
+                continue
+
+            # we know that a disabled difficulty exists now. we can remove the lobby from lobbies with heartside.
+            lobbies_with_heartside.pop(lobby)
+
+        # now we can use heartside difficulties to convert to heartsides.
+        return {i for i in self.map_data.values() if i.heartside and i.difficulty in lobbies_with_heartside.values()}
+
 
     def _enabled_maps_to_enabled_difficulties(self, enabled_maps: set[MapData]) -> list[int]:
         enabled_difficulties_set = {i.difficulty for i in enabled_maps if not i.heartside}
@@ -276,6 +302,7 @@ class Maps:
         enabled_difficulties.remove(0)
         enabled_difficulties.sort()
         return enabled_difficulties
+
 
     def get_goal_maps(self, options: "StrawberryJamOptions") -> list[MapData]:
         if not self._set_enabled_maps_ran:
@@ -286,7 +313,7 @@ class Maps:
             goal_heartside = OptionsHelper.option_to_heartside[options.goal_heartside.value]
             try:
                 goal_maps.append(self.enabled_maps[goal_heartside])
-            except KeyError as e:
+            except KeyError:
                 # reinterpret error
                 raise KeyError("Goal heartside not found in enabled maps. It is probably in the map veto list. Please fix your YAML.")
 

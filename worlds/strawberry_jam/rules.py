@@ -4,7 +4,7 @@ import math
 from typing import TYPE_CHECKING
 
 from rule_builder.options import OptionFilter
-from rule_builder.rules import Has, HasAll, Rule
+from rule_builder.rules import Has, HasAll, Rule, CanReachLocation
 from .maps import Maps
 
 if TYPE_CHECKING:
@@ -25,10 +25,12 @@ def set_all_rules(world: "StrawberryJamWorld") -> None:
 
 
 def set_required_hearts(world: "StrawberryJamWorld") -> dict[str, int]:
+    enabled_heartsides = world.full_map_data.enabled_heartsides.keys()
     required_hearts_dict: dict[str, int] = {heartside_name: 0 for heartside_name in Maps.HEARTSIDES
-                                            if heartside_name in world.full_map_data.enabled_heartsides}
+                                            if heartside_name in enabled_heartsides}
     for map_data in world.full_map_data.enabled_maps.values():
-        if not map_data.main_map:
+        if ((not map_data.main_map) or
+            Maps.convert(map_data.connecting_lobby, Maps.LOBBIES, Maps.HEARTSIDES) not in enabled_heartsides):
             continue
         heartside_name = Maps.convert(map_data.connecting_lobby, Maps.LOBBIES, Maps.HEARTSIDES)
         required_hearts_dict[heartside_name] += 1

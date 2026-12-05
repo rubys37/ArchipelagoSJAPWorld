@@ -7,7 +7,7 @@ from . import items, locations, regions, rules, maps, webworld
 from . import options as strawberry_jam_options
 
 if TYPE_CHECKING:
-    from BaseClasses import Region
+    from BaseClasses import Region, CollectionState
     from entrance_rando import ERPlacementState
     from .maps import MapData
     from .items import ItemData, StrawberryJamItem
@@ -43,11 +43,13 @@ class StrawberryJamWorld(World):
     er_placements: dict["MapData", "MapData"]
     goal_maps: list["MapData"]
 
+
     def generate_early(self) -> None:
-        # i know this is bad but like, writing more code will come later. ill just code something that works right now.
-        self.full_map_data.set_enabled(self)
-        strawberry_jam_options.OptionsHelper.check_options(self)
-        self.full_map_data.set_enabled(self)
+        # option checks MUST succeed before proceeding. Cycle these functions as many times as needed.
+        options_check_succeeded = False
+        while not options_check_succeeded:
+            self.full_map_data.set_enabled(self)
+            options_check_succeeded = strawberry_jam_options.OptionsHelper.check_options(self)
 
         # now we can set required hearts with enabled map data created
         self.required_hearts_dict = rules.set_required_hearts(self)
@@ -80,12 +82,6 @@ class StrawberryJamWorld(World):
         self.er_placements = regions.get_placement_dict_from_er_placement(placements, self.full_map_data.enabled_maps)
 
 
-    def pre_fill(self) -> None:
-        # this only sets required hearts at vanilla locations if enabled.
-        if self.options.randomize_required_hearts:
-            return
-
-
     def create_item(self, name: str) -> items.StrawberryJamItem:
         return items.create_item_with_correct_classification(self, name)
 
@@ -108,7 +104,7 @@ class StrawberryJamWorld(World):
         )
 
         slot_data["heartside_heart_requirements"] = {
-            maps.Maps.HEARTSIDES.index(heartside_name): heart_number
+            maps.Maps.HEARTSIDES.index(heartside_name)+1: heart_number
             for heartside_name, heart_number in self.required_hearts_dict.items()}
 
         slot_data["unrandomized_interactables"] = items.get_unrandomized_mw_items(self.added_mw_items)
