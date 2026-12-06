@@ -22,8 +22,9 @@ class GoalCondition(Choice):
 
 class GoalHeartside(Choice):
     """
-    Specify the goal heartside. Only affects anything if you have goal condition set to 'Heartside'.
-    Setting this to a heartside from a lobby with a disabled difficulty will fail generation.
+    Specify the goal heartside.
+    Only affects anything if you have goal condition set to 'Heartside'.
+    Heartsides are disabled for any lobby that you have excluded a difficulty from.
     """
     display_name = "Goal Heartside"
     option_blueberry_bay = 0
@@ -55,7 +56,8 @@ class RandomizeRequiredHearts(Toggle):
     Randomize heart items required to unlock heartsides into the item pool.
     If disabled, all required hearts will be at the end of maps.
     Turning it off means that expert hearts will be placed at the end of expert maps.
-    This happens regardless of map randomization (due to APWorld restrictions).
+    If map rando is on, maps that *connect to* expert lobby will have expert hearts.
+    If map rando including gyms is on, then one of the gym locations will have a heart.
     """
     display_name = "Randomize Required Hearts"
 
@@ -238,6 +240,7 @@ class StrawberryJamOptions(PerGameCommonOptions):
     # SJ Item Locations
     vanilla_items_starting_percentage: VanillaItemsStartingPercentage
     logic_difficulty: LogicDifficulty
+    collect_on_heartside_complete: CollectOnHeartsideComplete
     cat_sanity: CatSanity
     gym_sanity: GymSanity
     silver_sanity: SilverSanity
@@ -254,7 +257,7 @@ option_groups = [
     ),
     OptionGroup(
         "SJ Entities and Locations",
-        [VanillaItemsStartingPercentage, LogicDifficulty, CatSanity, GymSanity, SilverSanity]
+        [VanillaItemsStartingPercentage, LogicDifficulty, CollectOnHeartsideComplete, CatSanity, GymSanity, SilverSanity]
     ),
 ]
 

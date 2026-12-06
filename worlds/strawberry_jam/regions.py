@@ -119,14 +119,32 @@ def connect_maps_vanilla(world: "StrawberryJamWorld") -> dict[MapData, MapEntran
     return created_entrances
 
 
-def er_handler(world: "StrawberryJamWorld", entrances_data: list[MapEntranceData]) -> ERPlacementState:
+def er_handler(world: "StrawberryJamWorld", entrances_data: list[MapEntranceData]) -> list[tuple[str, str]]:
+    # check if we're in a regen. if we are, then call that er placement handling
+    re_gen_passthrough = getattr(world.multiworld, "re_gen_passthrough", {})
+    if re_gen_passthrough and world.game in re_gen_passthrough:
+        return connect_via_regen(world, re_gen_passthrough)
+
     disconnect_entrances_for_randomization(entrances_data)
-    # taken from the docs page about entrance randomization
     def randomize_within_same_group(group: int) -> list[int]:
         group_targets = {0: [0], 1: [2], 2: [1]}
         return group_targets[group]
     identity_group_lookup = bake_target_group_lookup(world, randomize_within_same_group)
-    return randomize_entrances(world, True, identity_group_lookup)
+    return randomize_entrances(world, True, identity_group_lookup).pairings
+
+
+def connect_via_regen(world: "StrawberryJamWorld", re_gen_passthrough) -> list[tuple[str, str]]:
+    # UT FUNCTION
+    placement_state = re_gen_passthrough[world.game]["er_placement_state"]
+    entrances = {
+        entrance.name: entrance
+        for region in world.get_regions()
+        for entrance in region.entrances
+    }
+    for source_exit, target_entrance in placement_state:
+        entrances[source_exit].connected_region = entrances[target_entrance].parent_region
+
+    return placement_state
 
 
 def disconnect_entrances_for_randomization(entrances_data: list[MapEntranceData]):
@@ -136,16 +154,13 @@ def disconnect_entrances_for_randomization(entrances_data: list[MapEntranceData]
             disconnect_entrance_for_randomization(entrance_datum.entrance_out, 2)
 
 
-def get_placement_dict_from_er_placement(er_placements: ERPlacementState, map_data: dict[str, MapData]) -> dict[MapData, MapData]:
+def get_placement_dict_from_er_placement(er_placements: list[tuple[str, str]], map_data: dict[str, MapData]) -> dict[MapData, MapData]:
     placement_dict: dict[MapData, MapData] = {}
-    for entrance in er_placements.placements:
-        if entrance.name.endswith("Exit"):
+    for entrance_name, exit_name in er_placements:
+        if not entrance_name.endswith("Entrance"):
             continue
-        # trim off the entrance.
-        entrance_map_name = entrance.name[:-9]
-        connected_map_name = entrance.connected_region.name if entrance.connected_region else ""
-        entrance_map = map_data[entrance_map_name]
-        connected_map = map_data[connected_map_name]
+        entrance_map = map_data[entrance_name[:-9]]
+        connected_map = map_data[exit_name[:-5]]
         placement_dict[entrance_map] = connected_map
 
     return placement_dict

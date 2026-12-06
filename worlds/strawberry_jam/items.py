@@ -11,6 +11,7 @@ from .maps import Maps
 
 if TYPE_CHECKING:
     from .world import StrawberryJamWorld
+    from .locations import LocationData
 
 
 class StrawberryJamItem(Item):
@@ -75,7 +76,7 @@ def create_all_items(world: "StrawberryJamWorld") -> None:
 
 
     # add required hearts. these are only created for the item pool if options.randomize_required_hearts is true.
-    # otherwise, they were created in locations.
+    # otherwise, they will be created later.
     if world.options.randomize_required_hearts.value:
 
         for heartside_name, required_hearts in world.required_hearts_dict.items():
@@ -128,6 +129,32 @@ def create_all_items(world: "StrawberryJamWorld") -> None:
 
     world.added_mw_items = {i for i in itempool if type(i) is StrawberryJamItem}
     world.added_items = {i.name: i for i in added_items}
+
+
+def add_hearts_to_map_clears(world: StrawberryJamWorld) -> None:
+    ignored_map_clears = [
+        "Prologue",
+    ]
+    ignored_map_clears.extend(Maps.HEARTSIDES)
+    clears = []
+    if world.options.map_rando.value >= world.options.map_rando.option_gyms:
+        gyms = [i for i in world.added_locations.values() if i.gym]
+        gym_maps_to_locations: dict[str, list[LocationData]] = {i.name: list() for i in world.full_map_data.enabled_maps.values() if i.gym}
+        for gym_location in gyms:
+            gym_maps_to_locations[gym_location.map_name].append(gym_location)
+        clears.extend([world.random.choice(location_list) for location_list in gym_maps_to_locations.values()])
+
+    clears.extend([i for i in world.added_locations.values() if i.clear])
+    for location in clears:
+        region_name = location.map_name
+        if region_name in ignored_map_clears:
+            continue
+        region = world.get_region(region_name)
+        entrance = region.entrances[0]
+        connected_lobby_region = entrance.parent_region
+        heart_name = Maps.convert(connected_lobby_region.name, Maps.LOBBIES, Maps.HEARTS)
+        mw_location = world.get_location(location.name)
+        mw_location.place_locked_item(world.create_item(heart_name))
 
 
 def get_unrandomized_mw_items(added_mw_items: set[StrawberryJamItem]) -> set[int]:

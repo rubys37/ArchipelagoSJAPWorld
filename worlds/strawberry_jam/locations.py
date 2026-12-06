@@ -74,21 +74,7 @@ def create_regular_locations(world: "StrawberryJamWorld") -> dict[str, LocationD
             locations_added[location.name] = location
 
             # if the location is a clear AND we are not randomizing hearts, it goes down a separate pipeline.
-            if not (location.clear and add_heart_to_clear):
-                location_names.append(location.name)
-                continue
-
-            # heart pipeline: create the location, then create the heart item and place it at that location.
-            map_data = world.full_map_data.enabled_maps[location.map_name]
-            # there's 2 types of clears we do not want this set placement for. those are heartsides and prologue.
-            if map_data.heartside or map_data.difficulty == 0:
-                location_names.append(location.name)
-                continue
-            mw_location = StrawberryJamLocation(world.player, location.name, location.world_id, region)
-            heart_name = Maps.convert(map_data.connecting_lobby, Maps.LOBBIES, Maps.HEARTS)
-            mw_location.place_locked_item(world.create_item(heart_name))
-            region.locations.append(mw_location)
-
+            location_names.append(location.name)
 
         locations_str_to_ids = get_location_names_with_ids(location_names)
         region.add_locations(locations_str_to_ids, StrawberryJamLocation)

@@ -7,12 +7,14 @@ from . import items, locations, regions, rules, maps, webworld
 from . import options as strawberry_jam_options
 
 if TYPE_CHECKING:
-    from BaseClasses import Region, CollectionState
+    from BaseClasses import Region, CollectionState, Optional
+    from Options import Option
     from entrance_rando import ERPlacementState
     from .maps import MapData
     from .items import ItemData, StrawberryJamItem
     from .regions import MapEntranceData
     from .locations import LocationData
+
 
 
 
@@ -40,11 +42,33 @@ class StrawberryJamWorld(World):
     added_mw_items: set["StrawberryJamItem"]
     added_locations: dict[str, "LocationData"]
     added_events: dict[str, list[str]]
-    er_placements: dict["MapData", "MapData"]
+    er_placement_pairings: list[tuple[str, str]]
     goal_maps: list["MapData"]
 
 
+    @staticmethod
+    def interpret_slot_data(slot_data: dict[str, Any]) -> dict[str, Any]:
+        # Trigger a regen in UT
+        return slot_data
+
+    ut_can_gen_without_yaml = True
+
     def generate_early(self) -> None:
+        # UNIVERSAL TRACKER SUPPORT
+        # we would like Universal Tracker to have yamlless support, which means we must trigger a regen on connect.
+        # we do that with interpret_slot_data as a static method above.
+        # this means that randomization will be shared given the same options
+        # we now must set options from slot_data on re_gen_passthrough
+        # copypasted from UT docs
+        re_gen_passthrough = getattr(self.multiworld, "re_gen_passthrough", {})
+        if re_gen_passthrough and self.game in re_gen_passthrough:
+            slot_data: dict[str, Any] = re_gen_passthrough[self.game]
+            slot_options: dict[str, Any] = slot_data.get("options", {})
+            for key, value in slot_options.items():
+                opt: Optional[Option] = getattr(self.options, key, None)
+                if opt is not None:
+                    setattr(self.options, key, opt.from_any(value))
+
         # option checks MUST succeed before proceeding. Cycle these functions as many times as needed.
         options_check_succeeded = False
         while not options_check_succeeded:
@@ -78,8 +102,13 @@ class StrawberryJamWorld(World):
         if self.options.map_rando.value <= self.options.map_rando.option_none:
             return
         map_entrance_data = list(self.map_entrance_data.values())
-        placements = regions.er_handler(self, map_entrance_data)
-        self.er_placements = regions.get_placement_dict_from_er_placement(placements, self.full_map_data.enabled_maps)
+        self.er_placement_pairings = regions.er_handler(self, map_entrance_data)
+
+
+    def pre_fill(self) -> None:
+        if self.options.randomize_required_hearts:
+            return
+        items.add_hearts_to_map_clears(self)
 
 
     def create_item(self, name: str) -> items.StrawberryJamItem:
@@ -93,33 +122,29 @@ class StrawberryJamWorld(World):
     def write_spoiler_header(self, spoiler_handle: TextIO) -> None:
         if self.options.map_rando.value <= self.options.map_rando.option_none:
             return
-        for map_entrance, mapped_map in self.er_placements.items():
-            self.multiworld.spoiler.set_entrance(map_entrance.name + " entrance", mapped_map.name, "entrance", self.player)
+        for map_entrance, mapped_map in self.er_placement_pairings:
+            self.multiworld.spoiler.set_entrance(map_entrance + " entrance", mapped_map, "entrance", self.player)
 
 
     def fill_slot_data(self) -> Mapping[str, Any]:
-        # universal tracker requires us to put all options in slot data. we can do this in 2 steps to demonstrate this.
-        slot_data: dict[str, object] = self.options.as_dict(
-            "cat_sanity", "gym_sanity", "silver_sanity"
-        )
+        slot_data: dict[str, object] = {"options": self.options.as_dict(
+            "goal_condition", "goal_heartside", "required_heart_percentage", "randomize_required_hearts",
+            "lobbies", "exclude_maps", "exclude_difficulties", "map_rando",
+            "vanilla_items_starting_percentage", "collect_on_heartside_complete", "cat_sanity", "gym_sanity", "silver_sanity"),
+            "heartside_heart_requirements": {
+                maps.Maps.HEARTSIDES.index(heartside_name) + 1: heart_number
+                for heartside_name, heart_number in self.required_hearts_dict.items()},
+            "unrandomized_interactables": items.get_unrandomized_mw_items(self.added_mw_items),
+            "goal_maps": [i.SID for i in self.goal_maps]}
 
-        slot_data["heartside_heart_requirements"] = {
-            maps.Maps.HEARTSIDES.index(heartside_name)+1: heart_number
-            for heartside_name, heart_number in self.required_hearts_dict.items()}
-
-        slot_data["unrandomized_interactables"] = items.get_unrandomized_mw_items(self.added_mw_items)
-
-        slot_data["goal_maps"] = [i.SID for i in self.goal_maps]
-
-        allowed_map_sids = set()
-        allowed_map_sids.update({i.SID for i in self.full_map_data.enabled_maps.values()})
-        allowed_map_sids.update({i.SID for i in self.full_map_data.enabled_heartsides.values()})
-        allowed_map_sids.update({i.SID for i in self.full_map_data.enabled_lobbies.values()})
+        allowed_map_sids = {i.SID for i in self.full_map_data.enabled_maps.values()}
         slot_data["allowed_maps"] = list(allowed_map_sids)
 
         slot_data["enabled_difficulties"] = self.full_map_data.enabled_difficulties
 
         if self.options.map_rando.value >= self.options.map_rando.option_none:
-            slot_data["placement_state"] = {i.SID: j.SID for i, j in self.er_placements.items()}
+            slot_data["er_placement_state"] = self.er_placement_pairings
+            map_data_er_placements = regions.get_placement_dict_from_er_placement(self.er_placement_pairings, self.full_map_data.enabled_maps)
+            slot_data["SID_placement_dict"] = {i.SID: j.SID for i, j in map_data_er_placements.items()}
 
         return slot_data
