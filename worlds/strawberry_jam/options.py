@@ -2,7 +2,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 import logging
 
-from Options import Toggle, Choice, Range, OptionGroup, PerGameCommonOptions, OptionSet, OptionError
+from Options import Toggle, DefaultOnToggle, Choice, Range, OptionGroup, PerGameCommonOptions, OptionSet, OptionError
 
 if TYPE_CHECKING:
     from .world import StrawberryJamWorld
@@ -51,7 +51,7 @@ class RequiredHeartsPercentage(Range):
     default=100
 
 
-class RandomizeRequiredHearts(Toggle):
+class RandomizeRequiredHearts(DefaultOnToggle):
     """
     Randomize heart items required to unlock heartsides into the item pool.
     If disabled, all required hearts will be at the end of maps.
@@ -159,7 +159,7 @@ class LogicDifficulty(Choice):
     default = option_intended
 
 
-class CollectOnHeartsideComplete(Toggle):
+class CollectOnHeartsideComplete(DefaultOnToggle):
     """
     When you complete the heartside for a lobby, all location checks in the lobby will be sent out.
     Note: if map_rando is on, this completes locations randomized to be located in the corresponding lobby.
@@ -172,7 +172,7 @@ class CatSanity(Choice):
     """
     The difficulty of cats that you would like to include as location checks. Options are:
     Standard - Nothing crazy for whatever lobbies you are playing.
-    Grandmaster - Add Supernautica, Vinculum, Psychokinetic Cats.
+    Grandmaster - Add Supernautica, Vinculum, Psychokinetic cats.
     mrrrowww - Add ALL cats!!!! Includes both Call of the Void, Summit Down-Side, and both Ivory Cats.
     WARNING: mrrrrp is INCREDIBLY difficult. ONLY use this setting if you have gotten these cats before.
     """
@@ -194,6 +194,7 @@ class GymSanity(Toggle):
 class SilverSanity(Choice):
     """
     The difficulty of silvers that you would like to include as locations checks.
+    Includes all silvers at and below the difficulty selected.
     Options are:
     None
     Beginner [Green/Yellow/Red]
@@ -248,7 +249,7 @@ class StrawberryJamOptions(PerGameCommonOptions):
 
 option_groups = [
     OptionGroup(
-        "Goaling",
+        "Goal Condition",
         [GoalCondition, GoalHeartside, RequiredHeartsPercentage, RandomizeRequiredHearts],
     ),
     OptionGroup(
@@ -256,7 +257,7 @@ option_groups = [
         [Lobbies, ExcludeMaps, ExcludeDifficulties, MapRando],
     ),
     OptionGroup(
-        "SJ Entities and Locations",
+        "Entities, Locations Settings",
         [VanillaItemsStartingPercentage, LogicDifficulty, CollectOnHeartsideComplete, CatSanity, GymSanity, SilverSanity]
     ),
 ]
@@ -323,7 +324,7 @@ class OptionsHelper:
             logging.warning(f"Strawberry Jam: Difficulty exclusions include all difficulties of lobby(ies) {difficulty_vetoed_lobbies}. "
                             "Setting enabled lobbies to include those lobbies...")
             for lobby in difficulty_vetoed_lobbies:
-                options.lobbies.value.remove(lobby)
+                options.lobbies.value.discard(lobby)
 
         # check required hearts percent to make sure that logic doesnt expect more hearts than exist.
         if options.required_heart_percentage.value > 100 and not options.randomize_required_hearts.value:

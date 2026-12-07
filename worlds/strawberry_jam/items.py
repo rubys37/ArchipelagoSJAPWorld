@@ -93,7 +93,7 @@ def create_all_items(world: "StrawberryJamWorld") -> None:
 
     # add in required progressive difficulties
     required_difficulties = len(world.full_map_data.enabled_difficulties)
-    available_progressive_difficulties = math.ceil(required_difficulties * 1.1)
+    available_progressive_difficulties = math.ceil(required_difficulties * 1.1) # TODO: potentially change this multiplier
     progressive_difficulty_data = item_table["Progressive Difficulty"]
     for _ in range(available_progressive_difficulties):
         added_items.append(progressive_difficulty_data)
@@ -108,6 +108,7 @@ def create_all_items(world: "StrawberryJamWorld") -> None:
     # creating filler and adding to itempool
     number_of_items = len(itempool)
     number_of_unfilled_locations = len(world.multiworld.get_unfilled_locations(world.player))
+    # TODO - fix bug. on not randomize_required_hearts, generates too much filler.
     needed_number_of_filler_items = number_of_unfilled_locations - number_of_items
     itempool += [world.create_filler() for _ in range(needed_number_of_filler_items)]
 

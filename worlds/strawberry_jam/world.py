@@ -7,7 +7,7 @@ from . import items, locations, regions, rules, maps, webworld
 from . import options as strawberry_jam_options
 
 if TYPE_CHECKING:
-    from BaseClasses import Region, CollectionState, Optional
+    from BaseClasses import Region, CollectionState, Optional, MultiWorld
     from Options import Option
     from entrance_rando import ERPlacementState
     from .maps import MapData
@@ -45,13 +45,25 @@ class StrawberryJamWorld(World):
     er_placement_pairings: list[tuple[str, str]]
     goal_maps: list["MapData"]
 
-
+    ut_can_gen_without_yaml = True
     @staticmethod
     def interpret_slot_data(slot_data: dict[str, Any]) -> dict[str, Any]:
         # Trigger a regen in UT
         return slot_data
 
-    ut_can_gen_without_yaml = True
+
+    def __init__(self, multiworld: "MultiWorld", player: int):
+        super(StrawberryJamWorld, self).__init__(multiworld, player)
+        self.full_map_data = maps.Maps()
+        self.map_entrance_data = dict()
+        self.required_hearts_dict = dict()
+        self.added_items = dict()
+        self.added_mw_items = set()
+        self.added_locations = dict()
+        self.added_events = dict()
+        self.er_placement_pairings = list()
+        self.goal_maps = list()
+
 
     def generate_early(self) -> None:
         # UNIVERSAL TRACKER SUPPORT
