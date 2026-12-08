@@ -105,6 +105,18 @@ def create_all_items(world: "StrawberryJamWorld") -> None:
         itempool.append(mw_item)
 
 
+    # we want to push a certain amount of vanilla items, rounding up.
+    # get StrawberryJamItem instead of ItemData
+    precollection_items = [i for i in itempool if i.name in vanilla_items]
+    percent_vanilla = world.options.vanilla_items_starting_percentage.value / 100
+    vanilla_items_to_push = math.ceil(percent_vanilla * len(precollection_items))
+    for i in range(vanilla_items_to_push):
+        item = world.random.choice(precollection_items)
+        precollection_items.remove(item)
+        world.push_precollected(item)
+        itempool.remove(item)
+
+
     # creating filler and adding to itempool
     number_of_items = len(itempool)
     number_of_unfilled_locations = len(world.multiworld.get_unfilled_locations(world.player))
@@ -115,17 +127,6 @@ def create_all_items(world: "StrawberryJamWorld") -> None:
 
     # add itempool to multiworld
     world.multiworld.itempool += itempool
-
-
-    # we want to push a certain amount of vanilla items, rounding up.
-    # get StrawberryJamItem instead of ItemData
-    precollection_items = [i for i in itempool if i.name in vanilla_items]
-    percent_vanilla = world.options.vanilla_items_starting_percentage.value / 100
-    vanilla_items_to_push = math.ceil(percent_vanilla * len(precollection_items))
-    for i in range(vanilla_items_to_push):
-        item = world.random.choice(precollection_items)
-        precollection_items.remove(item)
-        world.push_precollected(item)
 
 
     world.added_mw_items = {i for i in itempool if type(i) is StrawberryJamItem}
