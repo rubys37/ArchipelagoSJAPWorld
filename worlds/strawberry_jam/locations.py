@@ -20,6 +20,7 @@ class LocationData:
     berry: bool
     clear: bool
     silver: int
+    golden: int
     cat: int
     gym: bool
     logic: list[str]
@@ -36,6 +37,7 @@ class LocationData:
                             berry=data["Berry"],
                             clear=data["Clear"],
                             silver=data["Silver"],
+                            golden=data["Golden"],
                             cat=data["Cat"],
                             gym=data["Gym"],
                             logic=data["Logic"])
@@ -65,15 +67,12 @@ def create_regular_locations(world: "StrawberryJamWorld") -> dict[str, LocationD
 
     map_to_location = filter_locations_by_options(world)
 
-    add_heart_to_clear = not world.options.randomize_required_hearts.value
     for region_name, locations in map_to_location.items():
         region = world.get_region(region_name)
         location_names = list()
 
         for location in locations:
             locations_added[location.name] = location
-
-            # if the location is a clear AND we are not randomizing hearts, it goes down a separate pipeline.
             location_names.append(location.name)
 
         locations_str_to_ids = get_location_names_with_ids(location_names)
@@ -90,7 +89,8 @@ def filter_locations_by_options(world: StrawberryJamWorld) -> dict[str, list[Loc
                       "clear": True,
                       "cat": world.options.cat_sanity.value,
                       "gym": world.options.gym_sanity.value,
-                      "silver": world.options.silver_sanity.value}
+                      "silver": world.options.silver_sanity.value,
+                      "golden": world.options.golden_sanity.value}
 
     # this just makes an empty list of LocationData for each region
     map_to_location: dict[str, list[LocationData]] = {map_data.name: list() for map_data in
@@ -104,7 +104,8 @@ def filter_locations_by_options(world: StrawberryJamWorld) -> dict[str, list[Loc
                 location.clear or
                 (1 <= location.cat <= location_types["cat"]) or
                 (location.gym and "gym" in location_types) or
-                (1 <= location.silver <= location_types["silver"])
+                (1 <= location.silver <= location_types["silver"] or
+                (3 <= location.golden <= location_types["golden"]))
         ):
             map_to_location[location.map_name].append(location)
             continue

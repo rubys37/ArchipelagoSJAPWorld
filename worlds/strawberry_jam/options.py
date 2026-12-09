@@ -54,8 +54,8 @@ class RequiredHeartsPercentage(Range):
 class RandomizeRequiredHearts(DefaultOnToggle):
     """
     Randomize heart items required to unlock heartsides into the item pool.
-    If disabled, all required hearts will be at the end of maps.
-    Turning it off means that expert hearts will be placed at the end of expert maps.
+    If disabled, all required hearts will be at map clears.
+    For example, disabling means that expert hearts will be given for expert map clears.
     If map rando is on, maps that *connect to* expert lobby will have expert hearts.
     If map rando including gyms is on, then one of the gym locations will have a heart.
     """
@@ -193,15 +193,8 @@ class GymSanity(Toggle):
 
 class SilverSanity(Choice):
     """
-    The difficulty of silvers that you would like to include as locations checks.
+    The difficulty of silvers that you would like to include as location checks.
     Includes all silvers at and below the difficulty selected.
-    Options are:
-    None
-    Beginner [Green/Yellow/Red]
-    Intermediate [Green/Yellow/Red]
-    Advanced [Green/Yellow/Red]
-    Expert [Green/Yellow/Red]
-    Grandmaster [Green/Yellow/Red/CrackedRed]
     """
     display_name = "Silversanity"
     option_none = 0
@@ -221,6 +214,22 @@ class SilverSanity(Choice):
     option_grandmaster_yellow = 14
     option_grandmaster_red = 15
     option_grandmaster_cracked_red = 16
+    default = option_none
+
+
+class GoldenSanity(Choice):
+    """
+    The difficulty of goldens you would like to include as location checks.
+    Includes all goldens at or below selected difficulty.
+    Goldens only appear in heartsides.
+    """
+    display_name = "Goldensanity"
+    option_none = 0
+    option_beginner_heartside = 3
+    option_intermediate_heartside = 6
+    option_advanced_heartside = 9
+    option_expert_heartside = 12
+    option_grandmaster_heartside = 16
     default = option_none
 
 
@@ -245,6 +254,7 @@ class StrawberryJamOptions(PerGameCommonOptions):
     cat_sanity: CatSanity
     gym_sanity: GymSanity
     silver_sanity: SilverSanity
+    golden_sanity: GoldenSanity
 
 
 option_groups = [
@@ -258,7 +268,7 @@ option_groups = [
     ),
     OptionGroup(
         "Entities, Locations Settings",
-        [VanillaItemsStartingPercentage, LogicDifficulty, CollectOnHeartsideComplete, CatSanity, GymSanity, SilverSanity]
+        [VanillaItemsStartingPercentage, LogicDifficulty, CollectOnHeartsideComplete, CatSanity, GymSanity, SilverSanity, GoldenSanity]
     ),
 ]
 
