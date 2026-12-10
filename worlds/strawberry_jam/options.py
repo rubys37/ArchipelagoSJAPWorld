@@ -162,7 +162,7 @@ class LogicDifficulty(Choice):
 class CollectOnHeartsideComplete(DefaultOnToggle):
     """
     When you complete the heartside for a lobby, all location checks in the lobby will be sent out.
-    Note: if map_rando is on, this completes locations randomized to be located in the corresponding lobby.
+    Note: if map rando is on, this completes locations randomized to be in the corresponding lobby.
     This interaction is not considered in logic (Due to APWorld Restrictions).
     """
     display_name = "Collect on Heartside Complete"
@@ -267,7 +267,7 @@ option_groups = [
         [Lobbies, ExcludeMaps, ExcludeDifficulties, MapRando],
     ),
     OptionGroup(
-        "Entities, Locations Settings",
+        "Entities and Locations",
         [VanillaItemsStartingPercentage, LogicDifficulty, CollectOnHeartsideComplete, CatSanity, GymSanity, SilverSanity, GoldenSanity]
     ),
 ]
@@ -341,7 +341,7 @@ class OptionsHelper:
             logging.warning(
                 "Strawberry Jam: Required Heart Percentage set above 100 without randomizing required hearts. "
                 "Setting required hearts percentage to 100...")
-            options.randomize_required_hearts.value = 100
+            options.required_heart_percentage.value = 100
 
         return succeeded
 
