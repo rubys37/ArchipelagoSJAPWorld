@@ -1,5 +1,5 @@
 from pathlib import Path
-import shutil
+from os import rename, remove
 
 import item_id_sheets.convert_csv as items
 import location_id_sheets.convert_csv as locations
@@ -11,12 +11,21 @@ logic = logic.main()
 locations.main(logic)
 maps.main()
 
+cwd = Path.cwd().resolve()
 
-datafolder = Path.cwd().parent.parent.resolve()
-itemdatapy = Path.cwd().parent.resolve() / "item_id_sheets" / "itemdata.py"
-locationdatapy = Path.cwd().parent.resolve() / "location_id_sheets" / "locationdata.py"
-mapdatapy = Path.cwd().parent.resolve() / "map_id_sheets" / "mapdata.py"
+datafolder = cwd.parent.resolve()
+itemdatafolder = datafolder / "itemdata.py"
+locationdatafolder = datafolder / "locationdata.py"
+mapdatafolder = datafolder / "mapdata.py"
 
-shutil.move(itemdatapy, datafolder)
-shutil.move(locationdatapy, datafolder)
-shutil.move(mapdatapy, datafolder)
+itemdatapy = cwd / "item_id_sheets" / "itemdata.py"
+locationdatapy = cwd / "location_id_sheets" / "locationdata.py"
+mapdatapy = cwd / "map_id_sheets" / "mapdata.py"
+
+remove(itemdatafolder)
+remove(locationdatafolder)
+remove(mapdatafolder)
+
+rename(itemdatapy, itemdatafolder)
+rename(locationdatapy, locationdatafolder)
+rename(mapdatapy, mapdatafolder)

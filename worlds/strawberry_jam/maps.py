@@ -1,48 +1,9 @@
-from dataclasses import dataclass
-import pickle
-import pkgutil
 from typing import TYPE_CHECKING
-from Options import OptionError
+from .data.mapdata import map_data, MapData
+
 if TYPE_CHECKING:
     from .world import StrawberryJamWorld
     from .options import StrawberryJamOptions
-
-
-@dataclass
-class MapData:
-    SID: str
-    name: str
-    difficulty: int
-    difficulty_name: str
-    heartside: bool
-    lobby: bool
-    gym: bool
-    main_map: bool
-    connecting_lobby: str
-
-
-    def __cmp__(self, other):
-        if type(other) is not MapData:
-            return False
-        return self.SID == other.SID
-
-
-    def __hash__(self) -> int:
-        return hash(self.SID)
-
-
-    @classmethod
-    def from_dict(cls, data: dict):
-        sid = data["Map SID"]
-        name = data["Stylized Map Name"]
-        difficulty = data["Difficulty"]
-        difficulty_name = data["Difficulty Color"]
-        heartside = data["Heartside"]
-        lobby = data["Lobby"]
-        gym = data["Gym"]
-        main_map = data["Main Map"]
-        connecting_lobby = data["Connecting Lobby"]
-        return cls(sid, name, difficulty, difficulty_name, heartside, lobby, gym, main_map, connecting_lobby)
 
 
 class Maps:
@@ -132,12 +93,7 @@ class Maps:
         self._enabled_heartsides: dict[str, MapData] = {}
         self._enabled_difficulties: list[int] = list()
 
-
-        # load maps
-        pickled_item_data = pkgutil.get_data(__name__, "data/SJArchipelago_Tables - MapIDs.pickle")
-        map_data = pickle.loads(pickled_item_data)
-        self.map_data = {i: MapData.from_dict(j) for i, j in map_data.items()}
-
+        self.map_data = map_data
         self._set_enabled_maps_ran = False
 
 

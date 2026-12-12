@@ -3,7 +3,7 @@ from __future__ import annotations
 import math
 from typing import TYPE_CHECKING
 from BaseClasses import Item, ItemClassification
-from .data.itemdata import item_table
+from .data.itemdata import item_table, SJItemData
 
 
 from .maps import Maps
@@ -11,7 +11,6 @@ from .maps import Maps
 if TYPE_CHECKING:
     from .world import StrawberryJamWorld
     from .locations import SJLocationData
-    from .data.itemdata import SJItemData
 
 
 class StrawberryJamItem(Item):

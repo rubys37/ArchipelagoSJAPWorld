@@ -1,77 +1,12 @@
 from __future__ import annotations
-from dataclasses import dataclass
-import pkgutil
-import pickle
+from .data.locationdata import location_table, SJLocationData
 
 from typing import TYPE_CHECKING, Optional
-
-from BaseClasses import ItemClassification, Location, Region
-from .maps import Maps
+from BaseClasses import Location, Region
 
 
 if TYPE_CHECKING:
     from .world import StrawberryJamWorld
-
-
-@dataclass
-class SJLocationData:
-    SID: str
-    map_name: str
-    name: str
-    world_id: int
-    berry: bool
-    clear: bool
-    silver: int
-    golden: int
-    cat: int
-    gym: bool
-    logic: list[str]
-
-    def __hash__(self) -> int:
-        return hash(self.SID)
-
-    @classmethod
-    def from_dict(cls, data: dict) -> SJLocationData:
-        return SJLocationData(name=data["Human Readable Name"],
-                              SID=data["Location ID"],
-                              map_name=data["Map Name"],
-                              world_id=data["APWorld Location ID"],
-                              berry=data["Berry"],
-                              clear=data["Clear"],
-                              silver=data["Silver"],
-                              golden=data["Golden"],
-                              cat=data["Cat"],
-                              gym=data["Gym"],
-                              logic=data["Logic"])
-
-    @property
-    def group(self):
-        if self.clear:
-            return "Clears"
-        if self.berry:
-            return "Berrys"
-        if self.silver:
-            return "Silver Berries"
-        if self.golden:
-            return "Golden Berries"
-        if self.cat != 0:
-            return "Cats"
-        if self.gym:
-            return "Gyms"
-        # if a location makes it here. what. i literally maintain the spreadsheet.
-        raise LookupError(f"Location {self.name} failed getting a group.")
-
-
-pickled_logic_data = pkgutil.get_data(__name__, "data/SJArchipelago_Tables - LocationLogic.pickle")
-logic_table: dict[str, list[str]] = pickle.loads(pickled_logic_data)
-
-pickled_location_data = pkgutil.get_data(__name__, "data/SJArchipelago_Tables - LocationIDs.pickle")
-location_table_pickle: dict[str, dict[str, object]] = pickle.loads(pickled_location_data)
-
-for location_primitive in location_table_pickle.values():
-    location_primitive["Logic"] = logic_table[location_primitive["Human Readable Name"]]
-
-location_table : dict[str, SJLocationData] = {i: SJLocationData.from_dict(j) for i, j in location_table_pickle.items()}
 
 
 def get_location_groups() -> dict[str, set[str]]:
