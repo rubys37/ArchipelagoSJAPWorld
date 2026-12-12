@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import math
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Optional
 from BaseClasses import Item, ItemClassification
 import pickle
 from dataclasses import dataclass, field
@@ -11,7 +11,7 @@ from .maps import Maps
 
 if TYPE_CHECKING:
     from .world import StrawberryJamWorld
-    from .locations import LocationData
+    from .locations import SJLocationData
 
 
 class StrawberryJamItem(Item):
@@ -19,7 +19,7 @@ class StrawberryJamItem(Item):
 
 
 @dataclass(frozen=True)
-class ItemData:
+class SJItemData:
     name: str
     world_id: int
     classification: ItemClassification
@@ -27,7 +27,7 @@ class ItemData:
     mw_items: list[StrawberryJamItem] = field(default_factory=list)
 
     @classmethod
-    def from_dict(cls, data: dict) -> ItemData:
+    def from_dict(cls, data: dict) -> SJItemData:
         classification_str = data["classification"]
         classification_dict = {
             "Progression": ItemClassification.progression,
@@ -37,16 +37,16 @@ class ItemData:
         }
         classification = classification_dict.get(classification_str, ItemClassification.filler)
 
-        return ItemData(name=data["Item Name"],
-                        world_id=data["APWorld ID"],
-                        classification=classification,
-                        vanilla=data["Vanilla"])
+        return SJItemData(name=data["Item Name"],
+                          world_id=data["APWorld ID"],
+                          classification=classification,
+                          vanilla=data["Vanilla"])
 
 pickled_item_data = pkgutil.get_data(__name__, "data/SJArchipelago_Tables - ItemIDs.pickle")
 item_table_pickle = pickle.loads(pickled_item_data)
-item_table : dict[str, ItemData] = {i: ItemData.from_dict(j) for i, j in item_table_pickle.items()}
-filler_items: list[ItemData] = [i for i in item_table.values() if i.classification == ItemClassification.filler]
-vanilla_items: dict[str, ItemData] = {i.name: i for i in item_table.values() if i.vanilla}
+item_table : dict[str, SJItemData] = {i: SJItemData.from_dict(j) for i, j in item_table_pickle.items()}
+filler_items: list[SJItemData] = [i for i in item_table.values() if i.classification == ItemClassification.filler]
+vanilla_items: dict[str, SJItemData] = {i.name: i for i in item_table.values() if i.vanilla}
 
 
 
@@ -61,7 +61,7 @@ def create_item_with_correct_classification(world: "StrawberryJamWorld", name: s
 
 def create_all_items(world: "StrawberryJamWorld") -> None:
     itempool: list[StrawberryJamItem | Item] = []
-    added_items: list[ItemData] = []
+    added_items: list[SJItemData] = []
 
     logic_items = set()
     for location in world.added_locations.values():
@@ -141,7 +141,7 @@ def add_hearts_to_map_clears(world: StrawberryJamWorld) -> None:
     clears = []
     if world.options.map_rando.value >= world.options.map_rando.option_gyms:
         gyms = [i for i in world.added_locations.values() if i.gym]
-        gym_maps_to_locations: dict[str, list[LocationData]] = {i.name: list() for i in world.full_map_data.enabled_maps.values() if i.gym}
+        gym_maps_to_locations: dict[str, list[SJLocationData]] = {i.name: list() for i in world.full_map_data.enabled_maps.values() if i.gym}
         for gym_location in gyms:
             gym_maps_to_locations[gym_location.map_name].append(gym_location)
         clears.extend([world.random.choice(location_list) for location_list in gym_maps_to_locations.values()])

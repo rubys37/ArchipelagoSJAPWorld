@@ -11,9 +11,9 @@ if TYPE_CHECKING:
     from Options import Option
     from entrance_rando import ERPlacementState
     from .maps import MapData
-    from .items import ItemData, StrawberryJamItem
+    from .items import SJItemData, StrawberryJamItem
     from .regions import MapEntranceData
-    from .locations import LocationData
+    from .locations import SJLocationData
 
 
 
@@ -26,11 +26,14 @@ class StrawberryJamWorld(World):
     game = "Strawberry Jam"
     web = webworld.StrawberryJamWebWorld()
 
+
     options_dataclass = strawberry_jam_options.StrawberryJamOptions
     options: strawberry_jam_options.StrawberryJamOptions
 
     location_name_to_id = {i.name: i.world_id for i in locations.location_table.values()}
     item_name_to_id = {i.name: i.world_id for i in items.item_table.values()}
+
+    location_names_groups = locations.location_groups
 
     origin_region_name = "Prologue"
 
@@ -38,9 +41,9 @@ class StrawberryJamWorld(World):
     full_map_data = maps.Maps()
     map_entrance_data: dict["MapData", "MapEntranceData"]
     required_hearts_dict: dict[str, int]
-    added_items: dict[str, "ItemData"]
+    added_items: dict[str, "SJItemData"]
     added_mw_items: set["StrawberryJamItem"]
-    added_locations: dict[str, "LocationData"]
+    added_locations: dict[str, "SJLocationData"]
     added_events: dict[str, list[str]]
     er_placement_pairings: list[tuple[str, str]]
     goal_maps: list["MapData"]
@@ -125,6 +128,10 @@ class StrawberryJamWorld(World):
 
     def create_item(self, name: str) -> items.StrawberryJamItem:
         return items.create_item_with_correct_classification(self, name)
+
+
+    def create_locations(self, name:str) -> locations.Location:
+        return locations.create_location_from_name(self, name)
 
 
     def get_filler_item_name(self) -> str:

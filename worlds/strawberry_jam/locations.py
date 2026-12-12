@@ -3,16 +3,18 @@ from dataclasses import dataclass
 import pkgutil
 import pickle
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Optional
 
-from BaseClasses import ItemClassification, Location
+from BaseClasses import ItemClassification, Location, Region
 from .maps import Maps
+
 
 if TYPE_CHECKING:
     from .world import StrawberryJamWorld
 
+
 @dataclass
-class LocationData:
+class SJLocationData:
     SID: str
     map_name: str
     name: str
@@ -29,41 +31,66 @@ class LocationData:
         return hash(self.SID)
 
     @classmethod
-    def from_dict(cls, data: dict) -> LocationData:
-        return LocationData(name=data["Human Readable Name"],
-                            SID=data["Location ID"],
-                            map_name=data["Map Name"],
-                            world_id=data["APWorld Location ID"],
-                            berry=data["Berry"],
-                            clear=data["Clear"],
-                            silver=data["Silver"],
-                            golden=data["Golden"],
-                            cat=data["Cat"],
-                            gym=data["Gym"],
-                            logic=data["Logic"])
+    def from_dict(cls, data: dict) -> SJLocationData:
+        return SJLocationData(name=data["Human Readable Name"],
+                              SID=data["Location ID"],
+                              map_name=data["Map Name"],
+                              world_id=data["APWorld Location ID"],
+                              berry=data["Berry"],
+                              clear=data["Clear"],
+                              silver=data["Silver"],
+                              golden=data["Golden"],
+                              cat=data["Cat"],
+                              gym=data["Gym"],
+                              logic=data["Logic"])
+
+    @property
+    def group(self):
+        if self.clear:
+            return "Clears"
+        if self.berry:
+            return "Berrys"
+        if self.silver:
+            return "Silver Berries"
+        if self.golden:
+            return "Golden Berries"
+        if self.cat != 0:
+            return "Cats"
+        if self.gym:
+            return "Gyms"
+        # if a location makes it here. what. i literally maintain the spreadsheet.
+        raise LookupError(f"Location {self.name} failed getting a type.")
+
+
+    def create_sj_location(self, player: int, region: Optional[Region]) -> StrawberryJamLocation:
+        return StrawberryJamLocation(player, self.name, self.world_id, region)
+
 
 pickled_logic_data = pkgutil.get_data(__name__, "data/SJArchipelago_Tables - LocationLogic.pickle")
 logic_table: dict[str, list[str]] = pickle.loads(pickled_logic_data)
 
 pickled_location_data = pkgutil.get_data(__name__, "data/SJArchipelago_Tables - LocationIDs.pickle")
 location_table_pickle: dict[str, dict[str, object]] = pickle.loads(pickled_location_data)
+location_groups: dict[str, list[str]] = {}
 
 for location_primitive in location_table_pickle.values():
     location_primitive["Logic"] = logic_table[location_primitive["Human Readable Name"]]
 
-location_table : dict[str, LocationData] = {i: LocationData.from_dict(j) for i, j in location_table_pickle.items()}
+location_table : dict[str, SJLocationData] = {i: SJLocationData.from_dict(j) for i, j in location_table_pickle.items()}
+for location in location_table.values():
+    location_groups.setdefault(location.group, list()).append(location.name)
 
 
 class StrawberryJamLocation(Location):
     game = "Strawberry Jam"
 
 
-def get_location_names_with_ids(location_names: list[str]) -> dict[str, int | None]:
-    return {location_name: location_table[location_name].world_id for location_name in location_names}
+def create_location_from_name(world: "StrawberryJamWorld", name: str):
+    location_table[name].create_sj_location(world.player, None)
 
 
-def create_regular_locations(world: "StrawberryJamWorld") -> dict[str, LocationData]:
-    locations_added: dict[str, LocationData] = {}
+def create_regular_locations(world: "StrawberryJamWorld") -> dict[str, SJLocationData]:
+    locations_added: dict[str, SJLocationData] = {}
 
     map_to_location = filter_locations_by_options(world)
 
@@ -74,14 +101,14 @@ def create_regular_locations(world: "StrawberryJamWorld") -> dict[str, LocationD
         for location in locations:
             locations_added[location.name] = location
             location_names.append(location.name)
+            mw_location = location.create_sj_location(world.player, region)
+            region.locations.append(mw_location)
 
-        locations_str_to_ids = get_location_names_with_ids(location_names)
-        region.add_locations(locations_str_to_ids, StrawberryJamLocation)
 
     return locations_added
 
 
-def filter_locations_by_options(world: StrawberryJamWorld) -> dict[str, list[LocationData]]:
+def filter_locations_by_options(world: StrawberryJamWorld) -> dict[str, list[SJLocationData]]:
     """
     Filters locations by items and returns a list of locations mapped to the region name that they reside in.
     """
@@ -93,8 +120,8 @@ def filter_locations_by_options(world: StrawberryJamWorld) -> dict[str, list[Loc
                       "golden": world.options.golden_sanity.value}
 
     # this just makes an empty list of LocationData for each region
-    map_to_location: dict[str, list[LocationData]] = {map_data.name: list() for map_data in
-                                                      world.full_map_data.enabled_maps.values()}
+    map_to_location: dict[str, list[SJLocationData]] = {map_data.name: list() for map_data in
+                                                        world.full_map_data.enabled_maps.values()}
 
     for location in location_table.values():
         if location.map_name not in world.full_map_data.enabled_maps:
