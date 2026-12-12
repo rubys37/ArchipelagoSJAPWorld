@@ -184,7 +184,7 @@ class CatSanity(Choice):
     default = option_standard
 
 
-class GymSanity(Toggle):
+class GymSanity(DefaultOnToggle):
     """
     Whether to enable gym locations for enabled lobbies.
     """

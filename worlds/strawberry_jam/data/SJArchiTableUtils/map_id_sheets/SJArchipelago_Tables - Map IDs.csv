@@ -1,0 +1,128 @@
+Map SID,Stylized Map Name,Difficulty,Difficulty Color,Heartside,Lobby,Gym,Main Map,Connecting Lobby
+StrawberryJam2021/0-Lobbies/0-Prologue,Prologue,0,Prologue,,,,,
+StrawberryJam2021/0-Lobbies/1-Beginner,Beginner Lobby,1,Beginner Green,,X,,,
+StrawberryJam2021/0-Gyms/1-Beginner,Beginner Gym,1,Beginner Green,,,X,,Beginner Lobby
+StrawberryJam2021/1-Beginner/asteriskblue,Forest Path,1,Beginner Green,,,,X,Beginner Lobby
+StrawberryJam2021/1-Beginner/Bing_Over_Google,If my 'driveway' almost did you in...,2,Beginner Yellow,,,,X,Beginner Lobby
+StrawberryJam2021/1-Beginner/cellularAutomaton,Azure Caverns,1,Beginner Green,,,,X,Beginner Lobby
+StrawberryJam2021/1-Beginner/Ceph,Cassette Cliffs,2,Beginner Yellow,,,,X,Beginner Lobby
+StrawberryJam2021/1-Beginner/Circumplex,Soap,3,Beginner Red,,,,X,Beginner Lobby
+StrawberryJam2021/1-Beginner/coffe,Loopy Lagoon,1,Beginner Green,,,,X,Beginner Lobby
+StrawberryJam2021/1-Beginner/CoupCritik,Over the City,2,Beginner Yellow,,,,X,Beginner Lobby
+StrawberryJam2021/1-Beginner/Eclipse,Troposphere,2,Beginner Yellow,,,,X,Beginner Lobby
+StrawberryJam2021/1-Beginner/Flagpole1up,Switchtube Vista,3,Beginner Red,,,,X,Beginner Lobby
+StrawberryJam2021/1-Beginner/frozenflygone,Potential for Anything,2,Beginner Yellow,,,,X,Beginner Lobby
+StrawberryJam2021/1-Beginner/HankyMueller,A Gift From the Stars,3,Beginner Red,,,,X,Beginner Lobby
+StrawberryJam2021/1-Beginner/hyperlife,Collapsing Skyline,1,Beginner Green,,,,X,Beginner Lobby
+StrawberryJam2021/1-Beginner/Jadeturtle,Strawberry Orchard,3,Beginner Red,,,,X,Beginner Lobby
+StrawberryJam2021/1-Beginner/joltik,Midnight Spire,2,Beginner Yellow,,,,X,Beginner Lobby
+StrawberryJam2021/1-Beginner/mosscairn,paint,2,Beginner Yellow,,,,X,Beginner Lobby
+StrawberryJam2021/1-Beginner/NotYourBadeline,Seeing is Believing,1,Beginner Green,,,,X,Beginner Lobby
+StrawberryJam2021/1-Beginner/Owen-Shirrell,Dropzle,3,Beginner Red,,,,X,Beginner Lobby
+StrawberryJam2021/1-Beginner/Quinnigan,Rose Garden,2,Beginner Yellow,,,,X,Beginner Lobby
+StrawberryJam2021/1-Beginner/skeleton,Treehive,2,Beginner Yellow,,,,X,Beginner Lobby
+StrawberryJam2021/1-Beginner/snas,The Squeeze,2,Beginner Yellow,,,,X,Beginner Lobby
+StrawberryJam2021/1-Beginner/voliver9,Coresaken City,3,Beginner Red,,,,X,Beginner Lobby
+StrawberryJam2021/1-Beginner/ZZ-HeartSide,Blueberry Bay,3,Beginner Red,X,,,,Beginner Lobby
+StrawberryJam2021/0-Lobbies/2-Intermediate,Intermediate Lobby,4,Intermediate Green,,X,,,
+StrawberryJam2021/0-Gyms/2-Intermediate,Intermediate Gym,4,Intermediate Green,,,X,,Intermediate Lobby
+StrawberryJam2021/2-Intermediate/Arphimigon,Sleeping Under Stars,4,Intermediate Green,,,,X,Intermediate Lobby
+StrawberryJam2021/2-Intermediate/bryse0n,Square the Circle,6,Intermediate Red,,,,X,Intermediate Lobby
+StrawberryJam2021/2-Intermediate/Dooshii,Frosted Fragments,4,Intermediate Green,,,,X,Intermediate Lobby
+StrawberryJam2021/2-Intermediate/Emik,Deep Blue,6,Intermediate Red,,,,X,Intermediate Lobby
+StrawberryJam2021/2-Intermediate/Evilleafy,Vertigo,5,Intermediate Yellow,,,,X,Intermediate Lobby
+StrawberryJam2021/2-Intermediate/Ezel,EAT GIRL,5,Intermediate Yellow,,,,X,Intermediate Lobby
+StrawberryJam2021/2-Intermediate/GlowWoomii,Honeyzip Inc.,5,Intermediate Yellow,,,,X,Intermediate Lobby
+StrawberryJam2021/2-Intermediate/Ice,Temple of a Thousand Skies,6,Intermediate Red,,,,X,Intermediate Lobby
+StrawberryJam2021/2-Intermediate/Jems,In Filtration,5,Intermediate Yellow,,,,X,Intermediate Lobby
+StrawberryJam2021/2-Intermediate/LegS,Supernautica,5,Intermediate Yellow,,,,X,Intermediate Lobby
+StrawberryJam2021/2-Intermediate/Liero,Fifth Demension,4,Intermediate Green,,,,X,Intermediate Lobby
+StrawberryJam2021/2-Intermediate/Luma,Midnight Monsoon,6,Intermediate Red,,,,X,Intermediate Lobby
+StrawberryJam2021/2-Intermediate/marlin,Low-G Botany,4,Intermediate Green,,,,X,Intermediate Lobby
+StrawberryJam2021/2-Intermediate/pixelator,The Tower,5,Intermediate Yellow,,,,X,Intermediate Lobby
+StrawberryJam2021/2-Intermediate/Rocketguy2,Pufferfish Transportation Co.,6,Intermediate Red,,,,X,Intermediate Lobby
+StrawberryJam2021/2-Intermediate/SpoopySoup,Sea of Soup,4,Intermediate Green,,,,X,Intermediate Lobby
+StrawberryJam2021/2-Intermediate/thebreadstick1,Construction Conundrum,5,Intermediate Yellow,,,,X,Intermediate Lobby
+StrawberryJam2021/2-Intermediate/vitellary,Pointless Machines,6,Intermediate Red,,,,X,Intermediate Lobby
+StrawberryJam2021/2-Intermediate/ZZ-HeartSide,Raspberry Roots,6,Intermediate Red,X,,,,Intermediate Lobby
+StrawberryJam2021/0-Lobbies/3-Advanced,Advanced Lobby,7,Advanced Green,,X,,,
+StrawberryJam2021/0-Gyms/3-Advanced,Advanced Gym,7,Advanced Green,,,X,,Advanced Lobby
+StrawberryJam2021/3-Advanced/astraxel,Sands of Time,7,Advanced Green,,,,X,Advanced Lobby
+StrawberryJam2021/3-Advanced/BlueXans,Jellyfish Sanctum,8,Advanced Yellow,,,,X,Advanced Lobby
+StrawberryJam2021/3-Advanced/Citrea,Toggle Theory,9,Advanced Red,,,,X,Advanced Lobby
+StrawberryJam2021/3-Advanced/galaksyz,Slime Time!,7,Advanced Green,,,,X,Advanced Lobby
+StrawberryJam2021/3-Advanced/Goldian,Superstructure,9,Advanced Red,,,,X,Advanced Lobby
+StrawberryJam2021/3-Advanced/hennyburgr,Lethal Laser Laboratory,7,Advanced Green,,,,X,Advanced Lobby
+StrawberryJam2021/3-Advanced/Indecx,Starry Ruins,7,Advanced Green,,,,X,Advanced Lobby
+StrawberryJam2021/3-Advanced/JANisEXIST,The Tower (XVI),9,Advanced Red,,,,X,Advanced Lobby
+StrawberryJam2021/3-Advanced/Jolly,Starlight Station,9,Advanced Red,,,,X,Advanced Lobby
+StrawberryJam2021/3-Advanced/Julia,Tectonic Trenches,8,Advanced Yellow,,,,X,Advanced Lobby
+StrawberryJam2021/3-Advanced/Maladroit,Golden Dawn,8,Advanced Yellow,,,,X,Advanced Lobby
+StrawberryJam2021/3-Advanced/Meario,Dusk City,9,Advanced Red,,,,X,Advanced Lobby
+StrawberryJam2021/3-Advanced/mmm,Forest Rush,8,Advanced Yellow,,,,X,Advanced Lobby
+StrawberryJam2021/3-Advanced/MousseMoose,Synapse,9,Advanced Red,,,,X,Advanced Lobby
+StrawberryJam2021/3-Advanced/Nic,Undergrowth,7,Advanced Green,,,,X,Advanced Lobby
+StrawberryJam2021/3-Advanced/Oppen,Lost Woods,7,Advanced Green,,,,X,Advanced Lobby
+StrawberryJam2021/3-Advanced/pugroy,Attack of the Clone,8,Advanced Yellow,,,,X,Advanced Lobby
+StrawberryJam2021/3-Advanced/RadleyMcTuneston,The Lab,9,Advanced Red,,,,X,Advanced Lobby
+StrawberryJam2021/3-Advanced/Roborb,Belated Valentine's Day,9,Advanced Red,,,,X,Advanced Lobby
+StrawberryJam2021/3-Advanced/sp1029,Thinking With Portals,9,Advanced Red,,,,X,Advanced Lobby
+StrawberryJam2021/3-Advanced/TiltTheStars,Bee Berserk,8,Advanced Yellow,,,,X,Advanced Lobby
+StrawberryJam2021/3-Advanced/Tortoise,Java's Crypt,8,Advanced Yellow,,,,X,Advanced Lobby
+StrawberryJam2021/3-Advanced/Vamp,Rightside-Down Cavern,9,Advanced Red,,,,X,Advanced Lobby
+StrawberryJam2021/3-Advanced/Viv,Call of the Void,9,Advanced Red,,,,X,Advanced Lobby
+StrawberryJam2021/3-Advanced/Worldwaker2,Raindrops on Roses,8,Advanced Yellow,,,,X,Advanced Lobby
+StrawberryJam2021/3-Advanced/ZZ-HeartSide,Mango Mesa,9,Advanced Red,X,,,,Advanced Lobby
+StrawberryJam2021/0-Lobbies/4-Expert,Expert Lobby,10,Expert Green,,X,,,
+StrawberryJam2021/0-Gyms/4-Expert,Expert Gym,10,Expert Green,,,X,,Expert Lobby
+StrawberryJam2021/4-Expert/Agent,A Change in Direction,11,Expert Yellow,,,,X,Expert Lobby
+StrawberryJam2021/4-Expert/alicequasar,Flying Battery,10,Expert Green,,,,X,Expert Lobby
+StrawberryJam2021/4-Expert/Appels,Skyline Usurper,11,Expert Yellow,,,,X,Expert Lobby
+StrawberryJam2021/4-Expert/Archire,Chromatic Complex,12,Expert Red,,,,X,Expert Lobby
+StrawberryJam2021/4-Expert/Aspar,Fortress Fall,12,Expert Red,,,,X,Expert Lobby
+StrawberryJam2021/4-Expert/Banana23,The Core Problem,10,Expert Green,,,,X,Expert Lobby
+StrawberryJam2021/4-Expert/Cabob,Psychokinetic,12,Expert Red,,,,X,Expert Lobby
+StrawberryJam2021/4-Expert/DanTKO,Garden of Khu'tara,12,Expert Red,,,,X,Expert Lobby
+StrawberryJam2021/4-Expert/Flamecrafter113,Overgrown Linn,10,Expert Green,,,,X,Expert Lobby
+StrawberryJam2021/4-Expert/fonda1515,Clockwork,11,Expert Yellow,,,,X,Expert Lobby
+StrawberryJam2021/4-Expert/hivemindsrule,Plasma Reactor,11,Expert Yellow,,,,X,Expert Lobby
+StrawberryJam2021/4-Expert/itsabrody,Narrow Hollow,12,Expert Red,,,,X,Expert Lobby
+StrawberryJam2021/4-Expert/Jackal,Hydroshock,10,Expert Green,,,,X,Expert Lobby
+StrawberryJam2021/4-Expert/KAERRA,FLOATING POINT,11,Expert Yellow,,,,X,Expert Lobby
+StrawberryJam2021/4-Expert/LethargicDoggo,Storm Runner,11,Expert Yellow,,,,X,Expert Lobby
+StrawberryJam2021/4-Expert/Linj,Summit Down-Side,12,Expert Red,,,,X,Expert Lobby
+StrawberryJam2021/4-Expert/Moladan,Time Trouble,11,Expert Yellow,,,,X,Expert Lobby
+StrawberryJam2021/4-Expert/nyan,Subway Neon,10,Expert Green,,,,X,Expert Lobby
+StrawberryJam2021/4-Expert/pansear,Hypnagogia,11,Expert Yellow,,,,X,Expert Lobby
+StrawberryJam2021/4-Expert/powerav,Meaningless Contraptions,10,Expert Green,,,,X,Expert Lobby
+StrawberryJam2021/4-Expert/QuantumSpaceman,Ethereal Ascension,11,Expert Yellow,,,,X,Expert Lobby
+StrawberryJam2021/4-Expert/rdoggo8,Vinculum,11,Expert Yellow,,,,X,Expert Lobby
+StrawberryJam2021/4-Expert/RedBoule,Golden Alleyway,10,Expert Green,,,,X,Expert Lobby
+StrawberryJam2021/4-Expert/Scroogle,Mosaic Garden,11,Expert Yellow,,,,X,Expert Lobby
+StrawberryJam2021/4-Expert/Skunkynator,System.InvalidMapException,10,Expert Green,,,,X,Expert Lobby
+StrawberryJam2021/4-Expert/spirialis,Lunar Pagoda,11,Expert Yellow,,,,X,Expert Lobby
+StrawberryJam2021/4-Expert/Stotch,Caper Cavortion,11,Expert Yellow,,,,X,Expert Lobby
+StrawberryJam2021/4-Expert/Vina,Madeline: The Bubble,11,Expert Yellow,,,,X,Expert Lobby
+StrawberryJam2021/4-Expert/Yoshachobi7,Polaris,12,Expert Red,,,,X,Expert Lobby
+StrawberryJam2021/4-Expert/ZZ-HeartSide,Starfruit Supernova,12,Expert Red,X,,,,Expert Lobby
+StrawberryJam2021/0-Lobbies/5-Grandmaster,Grandmaster Lobby,13,Grandmaster Green,,X,,,
+StrawberryJam2021/0-Gyms/5-Grandmaster,Grandmaster Gym,13,Grandmaster Green,,,X,,Grandmaster Lobby
+StrawberryJam2021/5-Grandmaster/alisticious,Superluminary,14,Grandmaster Yellow,,,,X,Grandmaster Lobby
+StrawberryJam2021/5-Grandmaster/CaptainCarpensir,Belly of the Beast,14,Grandmaster Yellow,,,,X,Grandmaster Lobby
+StrawberryJam2021/5-Grandmaster/Dav,World Abyss,15,Grandmaster Red,,,,X,Grandmaster Lobby
+StrawberryJam2021/5-Grandmaster/DeathKontrol,Cycle Madness B-Side,14,Grandmaster Yellow,,,,X,Grandmaster Lobby
+StrawberryJam2021/5-Grandmaster/Ecl1psed,Stellar Odyssey,15,Grandmaster Red,,,,X,Grandmaster Lobby
+StrawberryJam2021/5-Grandmaster/fishtank,74,15,Grandmaster Red,,,,X,Grandmaster Lobby
+StrawberryJam2021/5-Grandmaster/Hydro,Shattersong,15,Grandmaster Red,,,,X,Grandmaster Lobby
+StrawberryJam2021/5-Grandmaster/Linj,Ivory,16,Grandmaster Cracked Red,,,,X,Grandmaster Lobby
+StrawberryJam2021/5-Grandmaster/math,summit,15,Grandmaster Red,,,,X,Grandmaster Lobby
+StrawberryJam2021/5-Grandmaster/maya,Pinball Purgatory,16,Grandmaster Cracked Red,,,,X,Grandmaster Lobby
+StrawberryJam2021/5-Grandmaster/RedBatNick,Cave of the Crimson Sky,14,Grandmaster Yellow,,,,X,Grandmaster Lobby
+StrawberryJam2021/5-Grandmaster/Soloiini,The Solar Express,16,Grandmaster Cracked Red,,,,X,Grandmaster Lobby
+StrawberryJam2021/5-Grandmaster/tcookiem,Flipside Cliffside,13,Grandmaster Green,,,,X,Grandmaster Lobby
+StrawberryJam2021/5-Grandmaster/tobyaaa,Lava Layer,13,Grandmaster Green,,,,X,Grandmaster Lobby
+StrawberryJam2021/5-Grandmaster/Todd,kevintechspam.bin,13,Grandmaster Green,,,,X,Grandmaster Lobby
+StrawberryJam2021/5-Grandmaster/tofu,Nelumbo,16,Grandmaster Cracked Red,,,,X,Grandmaster Lobby
+StrawberryJam2021/5-Grandmaster/xlibiza,Drifting Deep,14,Grandmaster Yellow,,,,X,Grandmaster Lobby
+StrawberryJam2021/5-Grandmaster/xplosives,Fractured Iridescence,13,Grandmaster Green,,,,X,Grandmaster Lobby
+StrawberryJam2021/5-Grandmaster/ZZ-HeartSide,Passionfruit Pantheon,16,Grandmaster Cracked Red,X,,,,Grandmaster Lobby

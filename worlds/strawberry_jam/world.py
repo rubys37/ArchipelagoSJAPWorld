@@ -7,9 +7,8 @@ from . import items, locations, regions, rules, maps, webworld
 from . import options as strawberry_jam_options
 
 if TYPE_CHECKING:
-    from BaseClasses import Region, CollectionState, Optional, MultiWorld
+    from BaseClasses import Optional, MultiWorld
     from Options import Option
-    from entrance_rando import ERPlacementState
     from .maps import MapData
     from .items import SJItemData, StrawberryJamItem
     from .regions import MapEntranceData
@@ -33,7 +32,8 @@ class StrawberryJamWorld(World):
     location_name_to_id = {i.name: i.world_id for i in locations.location_table.values()}
     item_name_to_id = {i.name: i.world_id for i in items.item_table.values()}
 
-    location_names_groups = locations.location_groups
+    location_name_groups = locations.get_location_groups()
+    item_name_groups = items.get_item_groups()
 
     origin_region_name = "Prologue"
 

@@ -59,11 +59,7 @@ class SJLocationData:
         if self.gym:
             return "Gyms"
         # if a location makes it here. what. i literally maintain the spreadsheet.
-        raise LookupError(f"Location {self.name} failed getting a type.")
-
-
-    def create_sj_location(self, player: int, region: Optional[Region]) -> StrawberryJamLocation:
-        return StrawberryJamLocation(player, self.name, self.world_id, region)
+        raise LookupError(f"Location {self.name} failed getting a group.")
 
 
 pickled_logic_data = pkgutil.get_data(__name__, "data/SJArchipelago_Tables - LocationLogic.pickle")
@@ -71,22 +67,30 @@ logic_table: dict[str, list[str]] = pickle.loads(pickled_logic_data)
 
 pickled_location_data = pkgutil.get_data(__name__, "data/SJArchipelago_Tables - LocationIDs.pickle")
 location_table_pickle: dict[str, dict[str, object]] = pickle.loads(pickled_location_data)
-location_groups: dict[str, list[str]] = {}
 
 for location_primitive in location_table_pickle.values():
     location_primitive["Logic"] = logic_table[location_primitive["Human Readable Name"]]
 
 location_table : dict[str, SJLocationData] = {i: SJLocationData.from_dict(j) for i, j in location_table_pickle.items()}
-for location in location_table.values():
-    location_groups.setdefault(location.group, list()).append(location.name)
+
+
+def get_location_groups() -> dict[str, set[str]]:
+    location_groups: dict[str, set[str]] = {}
+    for location in location_table.values():
+        location_groups.setdefault(location.group, set()).add(location.name)
+    return location_groups
 
 
 class StrawberryJamLocation(Location):
     game = "Strawberry Jam"
 
+    @classmethod
+    def from_location_data(cls, location_data: SJLocationData, player: int, region: Optional[Region]) -> "StrawberryJamLocation":
+        return cls(player, location_data.name, location_data.world_id, region)
+
 
 def create_location_from_name(world: "StrawberryJamWorld", name: str):
-    location_table[name].create_sj_location(world.player, None)
+    StrawberryJamLocation.from_location_data(location_table[name], world.player, None)
 
 
 def create_regular_locations(world: "StrawberryJamWorld") -> dict[str, SJLocationData]:
@@ -101,7 +105,7 @@ def create_regular_locations(world: "StrawberryJamWorld") -> dict[str, SJLocatio
         for location in locations:
             locations_added[location.name] = location
             location_names.append(location.name)
-            mw_location = location.create_sj_location(world.player, region)
+            mw_location = StrawberryJamLocation.from_location_data(location, world.player, region)
             region.locations.append(mw_location)
 
 

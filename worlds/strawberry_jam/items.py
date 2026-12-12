@@ -1,53 +1,35 @@
 from __future__ import annotations
 
 import math
-from typing import TYPE_CHECKING, Optional
+from typing import TYPE_CHECKING
 from BaseClasses import Item, ItemClassification
-import pickle
-from dataclasses import dataclass, field
-import pkgutil
+from .data.itemdata import item_table
+
 
 from .maps import Maps
 
 if TYPE_CHECKING:
     from .world import StrawberryJamWorld
     from .locations import SJLocationData
+    from .data.itemdata import SJItemData
 
 
 class StrawberryJamItem(Item):
     game = "Strawberry Jam"
 
 
-@dataclass(frozen=True)
-class SJItemData:
-    name: str
-    world_id: int
-    classification: ItemClassification
-    vanilla: bool
-    mw_items: list[StrawberryJamItem] = field(default_factory=list)
-
-    @classmethod
-    def from_dict(cls, data: dict) -> SJItemData:
-        classification_str = data["classification"]
-        classification_dict = {
-            "Progression": ItemClassification.progression,
-            "Useful": ItemClassification.useful,
-            "Filler": ItemClassification.filler,
-            "Trap": ItemClassification.trap
-        }
-        classification = classification_dict.get(classification_str, ItemClassification.filler)
-
-        return SJItemData(name=data["Item Name"],
-                          world_id=data["APWorld ID"],
-                          classification=classification,
-                          vanilla=data["Vanilla"])
-
-pickled_item_data = pkgutil.get_data(__name__, "data/SJArchipelago_Tables - ItemIDs.pickle")
-item_table_pickle = pickle.loads(pickled_item_data)
-item_table : dict[str, SJItemData] = {i: SJItemData.from_dict(j) for i, j in item_table_pickle.items()}
 filler_items: list[SJItemData] = [i for i in item_table.values() if i.classification == ItemClassification.filler]
 vanilla_items: dict[str, SJItemData] = {i.name: i for i in item_table.values() if i.vanilla}
 
+
+def get_item_groups() -> dict[str, set[str]]:
+    item_groups: dict[str, set[str]] = {}
+    for item in item_table.values():
+        group = item.group
+        if not group:
+            continue
+        item_groups.setdefault(group, set()).add(item.name)
+    return item_groups
 
 
 def get_random_filler_item_name(world: "StrawberryJamWorld") -> str:
@@ -107,7 +89,7 @@ def create_all_items(world: "StrawberryJamWorld") -> None:
 
     # we want to push a certain amount of vanilla items, rounding up.
     # get StrawberryJamItem instead of ItemData
-    precollection_items = [i for i in itempool if i.name in vanilla_items]
+    precollection_items = [i for i in itempool if item_table[i.name].vanilla]
     percent_vanilla = world.options.vanilla_items_starting_percentage.value / 100
     vanilla_items_to_push = math.ceil(percent_vanilla * len(precollection_items))
     for i in range(vanilla_items_to_push):
