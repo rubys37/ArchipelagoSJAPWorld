@@ -69,7 +69,7 @@ def filter_locations_by_options(world: StrawberryJamWorld) -> dict[str, list[SJL
         if (location.berry or
                 location.clear or
                 (1 <= location.cat <= location_types["cat"]) or
-                (location.gym and "gym" in location_types) or
+                (location.gym and location_types["gym"]) or
                 (1 <= location.silver <= location_types["silver"] or
                 (3 <= location.golden <= location_types["golden"]))
         ):
