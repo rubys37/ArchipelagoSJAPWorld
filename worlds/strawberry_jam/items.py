@@ -120,7 +120,10 @@ def add_hearts_to_map_clears(world: StrawberryJamWorld) -> None:
     ]
     ignored_map_clears.extend(Maps.HEARTSIDES)
     clears = []
-    if world.options.map_rando.value >= world.options.map_rando.option_gyms:
+
+    # if 2 gyms are randomized into the same lobby, there absolutely needs to be a heart at one of those gyms.
+    # so we just add a heart at a random gym location to avoid this.
+    if world.options.shuffle_maps.value >= world.options.shuffle_maps.option_gyms:
         gyms = [i for i in world.added_locations.values() if i.gym]
         gym_maps_to_locations: dict[str, list[SJLocationData]] = {i.name: list() for i in world.full_map_data.enabled_maps.values() if i.gym}
         for gym_location in gyms:

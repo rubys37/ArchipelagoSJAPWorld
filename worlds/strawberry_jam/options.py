@@ -56,8 +56,8 @@ class RandomizeRequiredHearts(DefaultOnToggle):
     Randomize heart items required to unlock heartsides into the item pool.
     If disabled, all required hearts will be at map clears.
     For example, disabling means that expert hearts will be given for expert map clears.
-    If map rando is on, maps that *connect to* expert lobby will have expert hearts.
-    If map rando including gyms is on, then one of the gym locations will have a heart.
+    If shuffle maps is on, maps that *connect to* expert lobby will have expert hearts.
+    If shuffle maps including gyms is on, then one of the gym locations will have a heart.
     """
     display_name = "Randomize Required Hearts"
 
@@ -115,18 +115,18 @@ class ExcludeDifficulties(OptionSet):
     valid_keys_casefold = False
 
 
-class MapRando(Choice):
+class ShuffleMaps(Choice):
     """
     Choose if you want to randomize map entrances.
-    Map Rando is an option that randomizes the entrances to maps.
     Ex: Forest Path could be placed at the entrance to Pumber.
+    (Forest Path takes on the difficulty of Pumber -> unlocking cracked GM unlocks forest path).
     This will only randomize maps that are enabled.
     Options:
     None: All maps will be at their default locations.
     MainMaps: All enabled maps will be shuffled.
     Gyms: All enabled maps and gyms will be shuffled.
     """
-    display_name = "Map Randomization"
+    display_name = "Shuffle Maps"
     option_none = 0
     option_main_maps = 1
     option_gyms = 2
@@ -162,7 +162,7 @@ class LogicDifficulty(Choice):
 class CollectOnHeartsideComplete(DefaultOnToggle):
     """
     When you complete the heartside for a lobby, all location checks in the lobby will be sent out.
-    Note: if map rando is on, this completes locations randomized to be in the corresponding lobby.
+    Note: if shuffle maps is on, this completes locations randomized to be in the corresponding lobby.
     This interaction is not considered in logic (Due to APWorld Restrictions).
     """
     display_name = "Collect on Heartside Complete"
@@ -245,7 +245,7 @@ class StrawberryJamOptions(PerGameCommonOptions):
     lobbies: Lobbies
     exclude_maps: ExcludeMaps
     exclude_difficulties: ExcludeDifficulties
-    map_rando: MapRando
+    shuffle_maps: ShuffleMaps
 
     # SJ Item Locations
     vanilla_items_starting_percentage: VanillaItemsStartingPercentage
@@ -264,7 +264,7 @@ option_groups = [
     ),
     OptionGroup(
         "Maps",
-        [Lobbies, ExcludeMaps, ExcludeDifficulties, MapRando],
+        [Lobbies, ExcludeMaps, ExcludeDifficulties, ShuffleMaps],
     ),
     OptionGroup(
         "Entities and Locations",

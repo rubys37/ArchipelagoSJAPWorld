@@ -114,7 +114,7 @@ class StrawberryJamWorld(World):
 
 
     def connect_entrances(self) -> None:
-        if self.options.map_rando.value <= self.options.map_rando.option_none:
+        if self.options.shuffle_maps.value <= self.options.shuffle_maps.option_none:
             return
         map_entrance_data = list(self.map_entrance_data.values())
         self.er_placement_pairings = regions.er_handler(self, map_entrance_data)
@@ -139,7 +139,7 @@ class StrawberryJamWorld(World):
 
 
     def write_spoiler_header(self, spoiler_handle: TextIO) -> None:
-        if self.options.map_rando.value <= self.options.map_rando.option_none:
+        if self.options.shuffle_maps.value <= self.options.shuffle_maps.option_none:
             return
         for map_entrance, mapped_map in self.er_placement_pairings:
             self.multiworld.spoiler.set_entrance(map_entrance + " entrance", mapped_map, "entrance", self.player)
@@ -148,7 +148,7 @@ class StrawberryJamWorld(World):
     def fill_slot_data(self) -> Mapping[str, Any]:
         slot_data: dict[str, object] = {"options": self.options.as_dict(
             "goal_condition", "goal_heartside", "required_heart_percentage", "randomize_required_hearts",
-            "lobbies", "exclude_maps", "exclude_difficulties", "map_rando",
+            "lobbies", "exclude_maps", "exclude_difficulties", "shuffle_maps",
             "vanilla_items_starting_percentage", "logic_difficulty", "collect_on_heartside_complete",
             "cat_sanity", "gym_sanity", "silver_sanity", "golden_sanity"),
             "heartside_heart_requirements": {
@@ -162,7 +162,7 @@ class StrawberryJamWorld(World):
 
         slot_data["enabled_difficulties"] = self.full_map_data.enabled_difficulties
 
-        if self.options.map_rando.value >= self.options.map_rando.option_none:
+        if self.options.shuffle_maps.value >= self.options.shuffle_maps.option_none:
             slot_data["er_placement_state"] = self.er_placement_pairings
             map_data_er_placements = regions.get_placement_dict_from_er_placement(self.er_placement_pairings, self.full_map_data.enabled_maps)
             slot_data["SID_placement_dict"] = {i.SID: j.SID for i, j in map_data_er_placements.items()}

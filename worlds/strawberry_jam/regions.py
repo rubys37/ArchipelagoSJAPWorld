@@ -45,7 +45,7 @@ class MapEntranceData:
         from_map.randomization_group = EntranceGroup.TO_LOBBY.value
 
         # check randomization type to see if we need to randomize these entrances.
-        map_rando = world.options.map_rando
+        map_rando = world.options.shuffle_maps
         map_rando_type = map_rando.value
 
         # this is just to handle the multivalue options essentially.
