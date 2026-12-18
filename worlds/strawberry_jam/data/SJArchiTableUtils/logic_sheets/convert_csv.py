@@ -1,5 +1,6 @@
 import csv
 import pathlib
+import json
 
 
 def main():
@@ -14,7 +15,6 @@ def main():
     for location in required_items_dict:
         name = location.pop("Location Name")
         item_list = [i for i in location.values() if i]
-
         location_logic_dict[name] = item_list
 
     return location_logic_dict

@@ -49,6 +49,11 @@ def main(logic=None):
         reader = csv.DictReader(file)
         data = [i for i in reader if i["Location Name"]]
 
+    if logic:
+        for i in data:
+            logic.get(i["Location Name"], list())
+            i["Logic"] = logic[i["Location Name"]]
+
     # autogenerate locationdata.py
     locationdatapy = locationdatapy_header + "location_table = {\n"
     for i in data:
@@ -62,12 +67,12 @@ def main(logic=None):
 
         locationdatapy += f"""    "{i["Location Name"]}": SJLocationData("{i["Location Name"]}", "{i["Location ID"]}", "{i["Map Name"]}", {i["APWorld ID"]}, {i["Berry"]}, {i["Clear"]}, {i["Silver"]}, {i["Golden"]}, {i["Cat"]}, {i["Gym"]}"""
         if logic:
-            locationdatapy += f""", {logic[i["Location Name"]]}"""
+            locationdatapy += f""", {i.get("Logic")}"""
         locationdatapy += "),\n"
     locationdatapy += "}"
     
     sid_to_dict = {i["Location ID"]: i for i in data}
-    sid_to_dict_json = current_path / "SJArchipelago_Tables - LocationIDs.json"
+    sid_to_dict_json = current_path / "SJArchipelago_Tables - LocationData.json"
     locationdatapy_path = current_path / "locationdata.py"
 
     # to the client

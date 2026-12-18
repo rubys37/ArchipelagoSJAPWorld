@@ -44,7 +44,7 @@ def create_all_items(world: "StrawberryJamWorld") -> None:
     itempool: list[StrawberryJamItem | Item] = []
     added_items: list[SJItemData] = []
 
-    logic_items = set()
+    logic_items: set[str] = set()
     for location in world.added_locations.values():
         if location.logic:
             logic_items.update(set(location.logic))

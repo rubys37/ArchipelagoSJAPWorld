@@ -404,9 +404,9 @@ StrawberryJam2021/5-Grandmaster/tofu=^.^=Atrium:1762,Nelumbo,Nelumbo Silver Berr
 StrawberryJam2021/5-Grandmaster/xlibiza=^.^=a-01:22145,Drifting Deep,Drifting Deep Silver Berry,916,,14,,,,
 StrawberryJam2021/5-Grandmaster/xplosives=^.^=a0:2407,Fractured Iridescence,Fractured Iridescence Silver Berry,917,,13,,,,
 StrawberryJam2021/5-Grandmaster/ZZ-HeartSide=^.^=a1_18-Xplosives:9004,Passionfruit Pantheon,Passionfruit Pantheon Golden Berry,918,,,16,,,
-StrawberryJam2021/0-Lobbies/1-Beginner=^.^=sj2021beginnerlobby:558,Beginner Lobby,Bamboo Lobby Cat,1001,,,,,1,
-StrawberryJam2021/0-Lobbies/1-Beginner=^.^=sj2021beginnerlobby:701,Blueberry Bay,Heartside Lobby Cat,1002,,,,,1,
-StrawberryJam2021/0-Lobbies/1-Beginner=^.^=sj2021beginnerlobby:56,Beginner Lobby,Crab Lobby Cat,1003,,,,,1,
+StrawberryJam2021/0-Lobbies/1-Beginner=^.^=sj2021beginnerlobby:558,Beginner Lobby,Beginner Lobby Bamboo Cat,1001,,,,,1,
+StrawberryJam2021/0-Lobbies/1-Beginner=^.^=sj2021beginnerlobby:701,Blueberry Bay,Beginner Lobby Heartside Cat,1002,,,,,1,
+StrawberryJam2021/0-Lobbies/1-Beginner=^.^=sj2021beginnerlobby:56,Beginner Lobby,Beginner Lobby Crab Cat,1003,,,,,1,
 StrawberryJam2021/1-Beginner/Eclipse=^.^=c_03_end:4530,Troposphere,Troposphere Cat,1004,,,,,1,
 StrawberryJam2021/1-Beginner/Jadeturtle=^.^=a-08z:1342,Strawberry Orchard,Strawberry Orchard Cat,1005,,,,,1,
 StrawberryJam2021/1-Beginner/ZZ-HeartSide=^.^=heartside_outro:5658,Blueberry Bay,Blueberry Bay Cat,1006,,,,,1,
@@ -548,45 +548,45 @@ StrawberryJam2021/5-Grandmaster/tofu=^.^=complete,Nelumbo,Nelumbo Clear,1613,,,,
 StrawberryJam2021/5-Grandmaster/xlibiza=^.^=complete,Drifting Deep,Drifting Deep Clear,1614,,,,X,,
 StrawberryJam2021/5-Grandmaster/xplosives=^.^=complete,Fractured Iridescence,Fractured Iridescence Clear,1615,,,,X,,
 StrawberryJam2021/5-Grandmaster/ZZ-HeartSide=^.^=complete,Passionfruit Pantheon,Passionfruit Pantheon Clear,1616,,,,X,,
-StrawberryJam2021/0-Gyms/1-Beginner=^.^=2-dreamjump:322,Beginner Gym,Beginner Gym - Dream Jump,1800,,,,,,X
-StrawberryJam2021/0-Gyms/1-Beginner=^.^=3-dreamgrab:251,Beginner Gym,Beginner Gym - Dream Grab,1801,,,,,,X
-StrawberryJam2021/0-Gyms/1-Beginner=^.^=4-cloudjump:445,Beginner Gym,Beginner Gym - Cloud Jump,1802,,,,,,X
-StrawberryJam2021/0-Gyms/1-Beginner=^.^=5-theobasics:544,Beginner Gym,Beginner Gym - Theo Basics,1803,,,,,,X
-StrawberryJam2021/0-Gyms/2-Intermediate=^.^=2-wallbounce:1332,Intermediate Gym,Intermediate Gym - Wallbounce,1804,,,,,,X
-StrawberryJam2021/0-Gyms/2-Intermediate=^.^=3-fastbubble:1336,Intermediate Gym,Intermediate Gym - Fast Bubble,1805,,,,,,X
-StrawberryJam2021/0-Gyms/2-Intermediate=^.^=4-hyper:1340,Intermediate Gym,Intermediate Gym - Hyper,1806,,,,,,X
-StrawberryJam2021/0-Gyms/2-Intermediate=^.^=5-super:1344,Intermediate Gym,Intermediate Gym - Super,1807,,,,,,X
-StrawberryJam2021/0-Gyms/2-Intermediate=^.^=6-jellyregrab:1349,Intermediate Gym,Intermediate Gym - Jelly Regrab,1808,,,,,,X
-StrawberryJam2021/0-Gyms/2-Intermediate=^.^=7-lift:1353,Intermediate Gym,Intermediate Gym - Holdable Lift,1809,,,,,,X
-StrawberryJam2021/0-Gyms/2-Intermediate=^.^=8-neutraldrop:1357,Intermediate Gym,Intermediate Gym - Neutral Drop,1810,,,,,,X
-StrawberryJam2021/0-Gyms/3-Advanced=^.^=2-neutraljump:565,Advanced Gym,Advanced Gym - Neutral Jump,1811,,,,,,X
-StrawberryJam2021/0-Gyms/3-Advanced=^.^=3-reverse:782,Advanced Gym,Advanced Gym - Reverse Tech,1812,,,,,,X
-StrawberryJam2021/0-Gyms/3-Advanced=^.^=4-hyperbhop:14,Advanced Gym,Advanced Gym - Hyper Bunnyhop,1813,,,,,,X
-StrawberryJam2021/0-Gyms/3-Advanced=^.^=5-launchboost:32,Advanced Gym,Advanced Gym - Launch Boost,1814,,,,,,X
-StrawberryJam2021/0-Gyms/3-Advanced=^.^=6-theoregrab:45,Advanced Gym,Advanced Gym - Theo Regrab,1815,,,,,,X
-StrawberryJam2021/0-Gyms/3-Advanced=^.^=7-jellyvator:56,Advanced Gym,Advanced Gym - Jellyvator,1816,,,,,,X
-StrawberryJam2021/0-Gyms/3-Advanced=^.^=8-midairsuper:8,Advanced Gym,Advanced Gym - Midair Super,1817,,,,,,X
-StrawberryJam2021/0-Gyms/3-Advanced=^.^=9-crouchjump:817,Advanced Gym,Advanced Gym - Crouch Jump,1818,,,,,,X
-StrawberryJam2021/0-Gyms/4-Expert=^.^=2-ultra:501,Expert Gym,Expert Gym - Ultra,1819,,,,,,X
-StrawberryJam2021/0-Gyms/4-Expert=^.^=3-multiboost:757,Expert Gym,Expert Gym - Multiboost,1820,,,,,,X
-StrawberryJam2021/0-Gyms/4-Expert=^.^=4-theovator:763,Expert Gym,Expert Gym - Theovator,1821,,,,,,X
-StrawberryJam2021/0-Gyms/4-Expert=^.^=5-dreamhyper:1503,Expert Gym,Expert Gym - Dream Hyper,1822,,,,,,X
-StrawberryJam2021/0-Gyms/4-Expert=^.^=5-dreamsuper:1502,Expert Gym,Expert Gym - Dream Super,1823,,,,,,X
-StrawberryJam2021/0-Gyms/4-Expert=^.^=6-cornerjump:776,Expert Gym,Expert Gym - Corner Jump,1824,,,,,,X
-StrawberryJam2021/0-Gyms/4-Expert=^.^=7-cornerboost:797,Expert Gym,Expert Gym - Corner Boost,1825,,,,,,X
-StrawberryJam2021/0-Gyms/4-Expert=^.^=8-jellyclimb:817,Expert Gym,Expert Gym - Jelly Climb,1826,,,,,,X
-StrawberryJam2021/0-Gyms/4-Expert=^.^=9-jellysmuggle:824,Expert Gym,Expert Gym - Jelly Smuggle,1827,,,,,,X
-StrawberryJam2021/0-Gyms/5-Grandmaster=^.^=2-chainultra:51,Grandmaster Gym,Grandmaster Gym - Chained Ultra,1828,,,,,,X
-StrawberryJam2021/0-Gyms/5-Grandmaster=^.^=3-groundedultra:922,Grandmaster Gym,Grandmaster Gym - Grounded Ultra,1829,,,,,,X
-StrawberryJam2021/0-Gyms/5-Grandmaster=^.^=4-wbleniency:653,Grandmaster Gym,Grandmaster Gym - Wallbounce Leniency,1830,,,,,,X
-StrawberryJam2021/0-Gyms/5-Grandmaster=^.^=5-cornerkick:956,Grandmaster Gym,Grandmaster Gym - Cornerkick,1831,,,,,,X
-StrawberryJam2021/0-Gyms/5-Grandmaster=^.^=6-demo:1063,Grandmaster Gym,Grandmaster Gym - Crouch Dash,1832,,,,,,X
-StrawberryJam2021/0-Gyms/5-Grandmaster=^.^=7-dreamdj:209,Grandmaster Gym,Grandmaster Gym - Dream Double Jump,1833,,,,,,X
-StrawberryJam2021/0-Gyms/5-Grandmaster=^.^=8-corehyper:214,Grandmaster Gym,Grandmaster Gym - Core Tech,1834,,,,,,X
-StrawberryJam2021/0-Gyms/5-Grandmaster=^.^=9-wallboost:217,Grandmaster Gym,Grandmaster Gym - Wallboost,1835,,,,,,X
-StrawberryJam2021/0-Gyms/5-Grandmaster=^.^=10-backboost:906,Grandmaster Gym,Grandmaster Gym - Backboost,1836,,,,,,X
-StrawberryJam2021/0-Gyms/5-Grandmaster=^.^=11-moonboost:912,Grandmaster Gym,Grandmaster Gym - Moonboost,1837,,,,,,X
-StrawberryJam2021/0-Gyms/5-Grandmaster=^.^=12-feathertech:1329,Grandmaster Gym,Grandmaster Gym - Feather Tech,1838,,,,,,X
-StrawberryJam2021/0-Gyms/5-Grandmaster=^.^=13-spikejump:458,Grandmaster Gym,Grandmaster Gym - Spike Jump,1839,,,,,,X
-StrawberryJam2021/0-Gyms/5-Grandmaster=^.^=14-reformtech:1462,Grandmaster Gym,Grandmaster Gym - Reform Tech,1840,,,,,,X
-StrawberryJam2021/0-Gyms/5-Grandmaster=^.^=15-superwave:1050,Grandmaster Gym,Grandmaster Gym - Superwave,1841,,,,,,X
+StrawberryJam2021/0-Gyms/1-Beginner=^.^=2-dreamjump:322,Beginner Gym,Beginner Gym Dream Jump,1800,,,,,,X
+StrawberryJam2021/0-Gyms/1-Beginner=^.^=3-dreamgrab:251,Beginner Gym,Beginner Gym Dream Grab,1801,,,,,,X
+StrawberryJam2021/0-Gyms/1-Beginner=^.^=4-cloudjump:445,Beginner Gym,Beginner Gym Cloud Jump,1802,,,,,,X
+StrawberryJam2021/0-Gyms/1-Beginner=^.^=5-theobasics:544,Beginner Gym,Beginner Gym Theo Basics,1803,,,,,,X
+StrawberryJam2021/0-Gyms/2-Intermediate=^.^=2-wallbounce:1332,Intermediate Gym,Intermediate Gym Wallbounce,1804,,,,,,X
+StrawberryJam2021/0-Gyms/2-Intermediate=^.^=3-fastbubble:1336,Intermediate Gym,Intermediate Gym Fast Bubble,1805,,,,,,X
+StrawberryJam2021/0-Gyms/2-Intermediate=^.^=4-hyper:1340,Intermediate Gym,Intermediate Gym Hyper,1806,,,,,,X
+StrawberryJam2021/0-Gyms/2-Intermediate=^.^=5-super:1344,Intermediate Gym,Intermediate Gym Super,1807,,,,,,X
+StrawberryJam2021/0-Gyms/2-Intermediate=^.^=6-jellyregrab:1349,Intermediate Gym,Intermediate Gym Jelly Regrab,1808,,,,,,X
+StrawberryJam2021/0-Gyms/2-Intermediate=^.^=7-lift:1353,Intermediate Gym,Intermediate Gym Holdable Lift,1809,,,,,,X
+StrawberryJam2021/0-Gyms/2-Intermediate=^.^=8-neutraldrop:1357,Intermediate Gym,Intermediate Gym Neutral Drop,1810,,,,,,X
+StrawberryJam2021/0-Gyms/3-Advanced=^.^=2-neutraljump:565,Advanced Gym,Advanced Gym Neutral Jump,1811,,,,,,X
+StrawberryJam2021/0-Gyms/3-Advanced=^.^=3-reverse:782,Advanced Gym,Advanced Gym Reverse Tech,1812,,,,,,X
+StrawberryJam2021/0-Gyms/3-Advanced=^.^=4-hyperbhop:14,Advanced Gym,Advanced Gym Hyper Bunnyhop,1813,,,,,,X
+StrawberryJam2021/0-Gyms/3-Advanced=^.^=5-launchboost:32,Advanced Gym,Advanced Gym Launch Boost,1814,,,,,,X
+StrawberryJam2021/0-Gyms/3-Advanced=^.^=6-theoregrab:45,Advanced Gym,Advanced Gym Theo Regrab,1815,,,,,,X
+StrawberryJam2021/0-Gyms/3-Advanced=^.^=7-jellyvator:56,Advanced Gym,Advanced Gym Jellyvator,1816,,,,,,X
+StrawberryJam2021/0-Gyms/3-Advanced=^.^=8-midairsuper:8,Advanced Gym,Advanced Gym Midair Super,1817,,,,,,X
+StrawberryJam2021/0-Gyms/3-Advanced=^.^=9-crouchjump:817,Advanced Gym,Advanced Gym Crouch Jump,1818,,,,,,X
+StrawberryJam2021/0-Gyms/4-Expert=^.^=2-ultra:501,Expert Gym,Expert Gym Ultra,1819,,,,,,X
+StrawberryJam2021/0-Gyms/4-Expert=^.^=3-multiboost:757,Expert Gym,Expert Gym Multiboost,1820,,,,,,X
+StrawberryJam2021/0-Gyms/4-Expert=^.^=4-theovator:763,Expert Gym,Expert Gym Theovator,1821,,,,,,X
+StrawberryJam2021/0-Gyms/4-Expert=^.^=5-dreamhyper:1503,Expert Gym,Expert Gym Dream Hyper,1822,,,,,,X
+StrawberryJam2021/0-Gyms/4-Expert=^.^=5-dreamsuper:1502,Expert Gym,Expert Gym Dream Super,1823,,,,,,X
+StrawberryJam2021/0-Gyms/4-Expert=^.^=6-cornerjump:776,Expert Gym,Expert Gym Corner Jump,1824,,,,,,X
+StrawberryJam2021/0-Gyms/4-Expert=^.^=7-cornerboost:797,Expert Gym,Expert Gym Corner Boost,1825,,,,,,X
+StrawberryJam2021/0-Gyms/4-Expert=^.^=8-jellyclimb:817,Expert Gym,Expert Gym Jelly Climb,1826,,,,,,X
+StrawberryJam2021/0-Gyms/4-Expert=^.^=9-jellysmuggle:824,Expert Gym,Expert Gym Jelly Smuggle,1827,,,,,,X
+StrawberryJam2021/0-Gyms/5-Grandmaster=^.^=2-chainultra:51,Grandmaster Gym,Grandmaster Gym Chained Ultra,1828,,,,,,X
+StrawberryJam2021/0-Gyms/5-Grandmaster=^.^=3-groundedultra:922,Grandmaster Gym,Grandmaster Gym Grounded Ultra,1829,,,,,,X
+StrawberryJam2021/0-Gyms/5-Grandmaster=^.^=4-wbleniency:653,Grandmaster Gym,Grandmaster Gym Wallbounce Leniency,1830,,,,,,X
+StrawberryJam2021/0-Gyms/5-Grandmaster=^.^=5-cornerkick:956,Grandmaster Gym,Grandmaster Gym Cornerkick,1831,,,,,,X
+StrawberryJam2021/0-Gyms/5-Grandmaster=^.^=6-demo:1063,Grandmaster Gym,Grandmaster Gym Crouch Dash,1832,,,,,,X
+StrawberryJam2021/0-Gyms/5-Grandmaster=^.^=7-dreamdj:209,Grandmaster Gym,Grandmaster Gym Dream Double Jump,1833,,,,,,X
+StrawberryJam2021/0-Gyms/5-Grandmaster=^.^=8-corehyper:214,Grandmaster Gym,Grandmaster Gym Core Tech,1834,,,,,,X
+StrawberryJam2021/0-Gyms/5-Grandmaster=^.^=9-wallboost:217,Grandmaster Gym,Grandmaster Gym Wallboost,1835,,,,,,X
+StrawberryJam2021/0-Gyms/5-Grandmaster=^.^=10-backboost:906,Grandmaster Gym,Grandmaster Gym Backboost,1836,,,,,,X
+StrawberryJam2021/0-Gyms/5-Grandmaster=^.^=11-moonboost:912,Grandmaster Gym,Grandmaster Gym Moonboost,1837,,,,,,X
+StrawberryJam2021/0-Gyms/5-Grandmaster=^.^=12-feathertech:1329,Grandmaster Gym,Grandmaster Gym Feather Tech,1838,,,,,,X
+StrawberryJam2021/0-Gyms/5-Grandmaster=^.^=13-spikejump:458,Grandmaster Gym,Grandmaster Gym Spike Jump,1839,,,,,,X
+StrawberryJam2021/0-Gyms/5-Grandmaster=^.^=14-reformtech:1462,Grandmaster Gym,Grandmaster Gym Reform Tech,1840,,,,,,X
+StrawberryJam2021/0-Gyms/5-Grandmaster=^.^=15-superwave:1050,Grandmaster Gym,Grandmaster Gym Superwave,1841,,,,,,X

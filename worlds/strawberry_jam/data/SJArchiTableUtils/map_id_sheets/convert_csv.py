@@ -47,7 +47,7 @@ def main():
     mapsid_dict = {i["Map SID"]: i for i in data}
 
     # this goes to the client
-    json_path = folder / 'SJArchipelago_Tables - MapIDs.json'
+    json_path = folder / 'SJArchipelago_Tables - MapData.json'
     with open(json_path, 'w') as file:
         json.dump(mapsid_dict, file, indent=3)
 
