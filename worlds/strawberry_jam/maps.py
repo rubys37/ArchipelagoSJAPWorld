@@ -1,5 +1,6 @@
 from typing import TYPE_CHECKING
 from .data.mapdata import map_data, MapData
+from Options import OptionError
 
 if TYPE_CHECKING:
     from .world import StrawberryJamWorld
@@ -125,7 +126,9 @@ class Maps:
         Contains a list of all enabled maps, including heartsides and lobbies.
         """
         if len(self._enabled_maps) == 0:
-            self._enabled_maps = {i.name: i for i in self._enabled_maps_set}
+            sorted_list = [i for i in self._enabled_maps_set]
+            sorted_list.sort(key = lambda map_data_k: map_data_k.name)
+            self._enabled_maps = {i.name: i for i in sorted_list}
         return self._enabled_maps
 
 
@@ -139,7 +142,9 @@ class Maps:
     @_check_set_enabled_maps_ran
     def enabled_lobbies(self) -> dict[str, MapData]:
         if len(self._enabled_lobbies) == 0:
-            self._enabled_lobbies = {i.name: i for i in self._enabled_lobbies_set}
+            sorted_list = [i for i in self._enabled_lobbies_set]
+            sorted_list.sort(key=lambda map_data_k: map_data_k.name)
+            self._enabled_lobbies = {i.name: i for i in sorted_list}
         return self._enabled_lobbies
 
 
@@ -147,7 +152,9 @@ class Maps:
     @_check_set_enabled_maps_ran
     def enabled_heartsides(self) -> dict[str, MapData]:
         if len(self._enabled_heartsides) == 0:
-            self._enabled_heartsides = {i.name: i for i in self._enabled_heartsides_set}
+            sorted_list = [i for i in self._enabled_heartsides_set]
+            sorted_list.sort(key=lambda map_data_k: map_data_k.name)
+            self._enabled_heartsides = {i.name: i for i in sorted_list}
         return self._enabled_heartsides
 
 
@@ -161,6 +168,7 @@ class Maps:
         # performs set subtraction to determine the enabled maps.
         # add in the lobby heartsides from enabled lobbies to the enabled maps
         # then, sets enabled maps, difficulties, and lobbies.
+        # oh my god.
         excluded_difficulties = set()
         excluded_maps = set()
         options: StrawberryJamOptions = world.options
@@ -271,11 +279,14 @@ class Maps:
                 goal_maps.append(self.enabled_maps[goal_heartside])
             except KeyError:
                 # reinterpret error
-                raise KeyError("Goal heartside not found in enabled maps. It is probably in the map veto list. Please fix your YAML.")
+                raise OptionError("Goal heartside not found in enabled maps. It is probably in the map veto list. Please fix your YAML.")
 
         elif options.goal_condition.value == options.goal_condition.option_all_heartsides:
             goal_maps.extend(self.enabled_heartsides.values())
         return goal_maps
 
+    def get_enabled_maps_of_lobby(self, lobby_name) -> set[MapData]:
+        if lobby_name not in self.LOBBIES:
+            raise KeyError(f"{lobby_name} is not a valid lobby name")
 
-
+        return {i for i in self.enabled_maps.values() if i.connecting_lobby == lobby_name}
