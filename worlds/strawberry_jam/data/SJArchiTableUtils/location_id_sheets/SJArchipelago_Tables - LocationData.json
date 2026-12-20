@@ -13,9 +13,7 @@
       "Logic": [
          "Dash Crystals",
          "Springs",
-         "Double Dash Crystals",
-         "Dream Dash Crystals",
-         "Springs"
+         "Double Dash Crystals"
       ]
    },
    "StrawberryJam2021/1-Beginner/asteriskblue=^.^=a-11:1244": {
@@ -33,8 +31,7 @@
          "Dash Crystals",
          "Springs",
          "Double Dash Crystals",
-         "Dream Dash Crystals",
-         "Springs"
+         "Dream Dash Crystals"
       ]
    },
    "StrawberryJam2021/1-Beginner/asteriskblue=^.^=a-17:1634": {
@@ -87,8 +84,6 @@
       "Logic": [
          "Traffic Blocks",
          "Double Dash Crystals",
-         "Springs",
-         "Green Bubbles",
          "Intro Crushers"
       ]
    },
@@ -106,8 +101,6 @@
       "Logic": [
          "Traffic Blocks",
          "Double Dash Crystals",
-         "Springs",
-         "Green Bubbles",
          "Intro Crushers"
       ]
    },
@@ -157,7 +150,8 @@
       "Cat": 0,
       "Gym": false,
       "Logic": [
-         "Dash Toggle Blocks"
+         "Dash Toggle Blocks",
+         "Dash Crystals"
       ]
    },
    "StrawberryJam2021/1-Beginner/Ceph=^.^=ber4:31": {
@@ -174,9 +168,7 @@
       "Logic": [
          "Cassette Blocks",
          "Double Dash Crystals",
-         "Coins",
-         "Springs",
-         "Dash Crystals"
+         "Coins"
       ]
    },
    "StrawberryJam2021/1-Beginner/Ceph=^.^=10:761": {
@@ -568,11 +560,7 @@
       "Gym": false,
       "Logic": [
          "Dash Crystals",
-         "Springs",
-         "Coins",
-         "Move Blocks",
-         "Dash Crystal Shards",
-         "Blue Time Crystals"
+         "Springs"
       ]
    },
    "StrawberryJam2021/1-Beginner/HankyMueller=^.^=Shuffle:1223": {
@@ -590,9 +578,7 @@
          "Dash Crystals",
          "Springs",
          "Coins",
-         "Move Blocks",
-         "Dash Crystal Shards",
-         "Blue Time Crystals"
+         "Dash Crystal Shards"
       ]
    },
    "StrawberryJam2021/1-Beginner/HankyMueller=^.^=Feedback Loop:899": {
@@ -610,9 +596,7 @@
          "Dash Crystals",
          "Springs",
          "Coins",
-         "Move Blocks",
-         "Dash Crystal Shards",
-         "Blue Time Crystals"
+         "Dash Crystal Shards"
       ]
    },
    "StrawberryJam2021/1-Beginner/HankyMueller=^.^=Waiting Room:633": {
@@ -630,7 +614,6 @@
          "Dash Crystals",
          "Springs",
          "Coins",
-         "Move Blocks",
          "Dash Crystal Shards",
          "Blue Time Crystals"
       ]
@@ -812,8 +795,7 @@
       "Logic": [
          "Green Bubbles",
          "Blue Clouds",
-         "Pink Clouds",
-         "Springs"
+         "Pink Clouds"
       ]
    },
    "StrawberryJam2021/1-Beginner/joltik=^.^=a_03:521": {
@@ -947,7 +929,7 @@
       "Gym": false,
       "Logic": [
          "Dash Crystals",
-         "Sinking Platforms",
+         "Moving Platforms",
          "Springs"
       ]
    },
@@ -5781,7 +5763,7 @@
       "Gym": false,
       "Logic": [
          "Dash Crystals",
-         "Sinking Platforms",
+         "Moving Platforms",
          "Springs"
       ]
    },
@@ -6113,7 +6095,7 @@
    },
    "StrawberryJam2021/2-Intermediate/Liero=^.^=A00:1627": {
       "Location ID": "StrawberryJam2021/2-Intermediate/Liero=^.^=A00:1627",
-      "Map Name": "Fifth Demension",
+      "Map Name": "Fifth Dimension",
       "Location Name": "Fifth Dimension Silver Berry",
       "APWorld ID": 610,
       "Berry": false,
@@ -8698,7 +8680,7 @@
       "Gym": false,
       "Logic": [
          "Dash Crystals",
-         "Sinking Platforms",
+         "Moving Platforms",
          "Springs"
       ]
    },
@@ -9030,8 +9012,8 @@
    },
    "StrawberryJam2021/2-Intermediate/Liero=^.^=complete": {
       "Location ID": "StrawberryJam2021/2-Intermediate/Liero=^.^=complete",
-      "Map Name": "Fifth Demension",
-      "Location Name": "Fifth Demension Clear",
+      "Map Name": "Fifth Dimension",
+      "Location Name": "Fifth Dimension Clear",
       "APWorld ID": 1533,
       "Berry": false,
       "Silver": 0,

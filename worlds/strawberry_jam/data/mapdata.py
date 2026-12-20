@@ -58,7 +58,7 @@ map_data = {
     "Temple of a Thousand Skies": MapData("StrawberryJam2021/2-Intermediate/Ice", "Temple of a Thousand Skies", 6, "Intermediate Red", False, False, False, True, "Intermediate Lobby"),
     "In Filtration": MapData("StrawberryJam2021/2-Intermediate/Jems", "In Filtration", 5, "Intermediate Yellow", False, False, False, True, "Intermediate Lobby"),
     "Supernautica": MapData("StrawberryJam2021/2-Intermediate/LegS", "Supernautica", 5, "Intermediate Yellow", False, False, False, True, "Intermediate Lobby"),
-    "Fifth Demension": MapData("StrawberryJam2021/2-Intermediate/Liero", "Fifth Demension", 4, "Intermediate Green", False, False, False, True, "Intermediate Lobby"),
+    "Fifth Dimension": MapData("StrawberryJam2021/2-Intermediate/Liero", "Fifth Dimension", 4, "Intermediate Green", False, False, False, True, "Intermediate Lobby"),
     "Midnight Monsoon": MapData("StrawberryJam2021/2-Intermediate/Luma", "Midnight Monsoon", 6, "Intermediate Red", False, False, False, True, "Intermediate Lobby"),
     "Low-G Botany": MapData("StrawberryJam2021/2-Intermediate/marlin", "Low-G Botany", 4, "Intermediate Green", False, False, False, True, "Intermediate Lobby"),
     "The Tower": MapData("StrawberryJam2021/2-Intermediate/pixelator", "The Tower", 5, "Intermediate Yellow", False, False, False, True, "Intermediate Lobby"),
