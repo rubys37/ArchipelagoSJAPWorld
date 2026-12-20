@@ -42,7 +42,6 @@ class StrawberryJamWorld(World):
     map_entrance_data: dict["MapData", "MapEntranceData"]
     required_hearts_dict: dict[str, int]
     added_items: dict[str, "SJItemData"]
-    added_mw_items: set["StrawberryJamItem"]
     added_locations: dict[str, "SJLocationData"]
     added_events: dict[str, list[str]]
     er_placement_pairings: list[tuple[str, str]]
@@ -57,11 +56,10 @@ class StrawberryJamWorld(World):
 
     def __init__(self, multiworld: "MultiWorld", player: int):
         super(StrawberryJamWorld, self).__init__(multiworld, player)
-        self.full_map_data = maps.Maps()
+        self.full_map_data = None
         self.map_entrance_data = dict()
         self.required_hearts_dict = dict()
         self.added_items = dict()
-        self.added_mw_items = set()
         self.added_locations = dict()
         self.added_events = dict()
         self.er_placement_pairings = list()
@@ -87,6 +85,7 @@ class StrawberryJamWorld(World):
         # option checks MUST succeed before proceeding. Cycle these functions as many times as needed.
         options_check_succeeded = False
         while not options_check_succeeded:
+            self.full_map_data = maps.Maps()
             self.full_map_data.set_enabled(self)
             options_check_succeeded = strawberry_jam_options.OptionsHelper.check_options(self)
 
@@ -106,7 +105,9 @@ class StrawberryJamWorld(World):
 
 
     def create_items(self) -> None:
-        items.create_all_items(self)
+        self.added_items = items.create_all_items(self)
+        if self.options.place_common_items_early:
+            items.set_early_items(self)
 
 
     def set_rules(self) -> None:
@@ -154,7 +155,7 @@ class StrawberryJamWorld(World):
             "heartside_heart_requirements": {
                 maps.Maps.HEARTSIDES.index(heartside_name) + 1: heart_number
                 for heartside_name, heart_number in self.required_hearts_dict.items()},
-            "unrandomized_interactables": items.get_unrandomized_mw_items(self.added_mw_items),
+            "unrandomized_interactables": items.get_unrandomized_mw_items(set(self.added_items.values())),
             "goal_maps": [i.SID for i in self.goal_maps]}
 
         allowed_map_sids = {i.SID for i in self.full_map_data.enabled_maps.values()}
