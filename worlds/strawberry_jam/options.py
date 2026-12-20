@@ -6,6 +6,7 @@ from Options import Toggle, DefaultOnToggle, Choice, Range, OptionGroup, PerGame
 
 if TYPE_CHECKING:
     from .world import StrawberryJamWorld
+    from .maps import Maps
 
 
 class GoalCondition(Choice):
@@ -37,7 +38,8 @@ class GoalHeartside(Choice):
 
 class RequiredHeartsPercentage(Range):
     """
-    Specify the percentage of hearts you need to acquire.
+    Specify the percentage of hearts needed to unlock the heartside.
+    Setting this above 100 requires you to have "randomize required hearts" enabled.
     Beginner has 21 hearts.
     Intermediate has 18 hearts.
     Advanced has 25 hearts.
@@ -57,7 +59,7 @@ class RandomizeRequiredHearts(DefaultOnToggle):
     If disabled, all required hearts will be at map clears.
     For example, disabling means that expert hearts will be given for expert map clears.
     If shuffle maps is on, maps that *connect to* expert lobby will have expert hearts.
-    If shuffle maps including gyms is on, then one of the gym locations will have a heart.
+    If shuffle maps including gyms is on, then one of the gym locations will have a heart for every enabled gym.
     """
     display_name = "Randomize Required Hearts"
 
@@ -81,13 +83,14 @@ class ExcludeMaps(OptionSet):
     """
     The maps that you would like to exclude from the world.
     Enter any map/gym name here. Be careful not to disable too many maps.
+    If under 5 maps are enabled, generation will fail to prevent fill errors.
     """
     display_name = "Excluded Maps"
-    valid_keys = {'Beginner Gym', 'Forest Path', "If my 'driveway' almost did you in...", 'Azure Caverns', 'Cassette Cliffs', 'Soap', 'Loopy Lagoon', 'Over the City', 'Troposphere', 'Switchtube Vista', 'Potential for Anything', 'A Gift From the Stars', 'Collapsing Skyline', 'Strawberry Orchard', 'Midnight Spire', 'paint', 'Seeing is Believing', 'Dropzle', 'Rose Garden', 'Treehive', 'The Squeeze', 'Coresaken City', 'Blueberry Bay',
-                  'Intermediate Gym', 'Sleeping Under Stars', 'Square the Circle', 'Frosted Fragments', 'Deep Blue', 'Vertigo', 'EAT GIRL', 'Honeyzip Inc.', 'Temple of a Thousand Skies', 'In Filtration', 'Supernautica', 'Fifth Demension', 'Midnight Monsoon', 'Low-G Botany', 'The Tower', 'Pufferfish Transportation Co.', 'Sea of Soup', 'Construction Conundrum', 'Pointless Machines', 'Raspberry Roots',
-                  'Advanced Gym', 'Sands of Time', 'Jellyfish Sanctum', 'Toggle Theory', 'Slime Time!', 'Superstructure', 'Lethal Laser Laboratory', 'Starry Ruins', 'The Tower (XVI)', 'Starlight Station', 'Tectonic Trenches', 'Golden Dawn', 'Dusk City', 'Forest Rush', 'Synapse', 'Undergrowth', 'Lost Woods', 'Attack of the Clone', 'The Lab', "Belated Valentine's Day", 'Thinking With Portals', 'Bee Berserk', "Java's Crypt", 'Rightside-Down Cavern', 'Call of the Void', 'Raindrops on Roses', 'Mango Mesa',
-                  'Expert Gym', 'A Change in Direction', 'Flying Battery', 'Skyline Usurper', 'Chromatic Complex', 'Fortress Fall', 'The Core Problem', 'Psychokinetic', "Garden of Khu'tara", 'Overgrown Linn', 'Clockwork', 'Plasma Reactor', 'Narrow Hollow', 'Hydroshock', 'FLOATING POINT', 'Storm Runner', 'Summit Down-Side', 'Time Trouble', 'Subway Neon', 'Hypnagogia', 'Meaningless Contraptions', 'Ethereal Ascension', 'Vinculum', 'Golden Alleyway', 'Mosaic Garden', 'System.InvalidMapException', 'Lunar Pagoda', 'Caper Cavortion', 'Madeline: The Bubble', 'Polaris', 'Starfruit Supernova',
-                  'Grandmaster Gym', 'Superluminary', 'Belly of the Beast', 'World Abyss', 'Cycle Madness B-Side', 'Stellar Odyssey', '74', 'Shattersong', 'Ivory', 'summit', 'Pinball Purgatory', 'Cave of the Crimson Sky', 'The Solar Express', 'Flipside Cliffside', 'Lava Layer', 'kevintechspam.bin', 'Nelumbo', 'Drifting Deep', 'Fractured Iridescence', 'Passionfruit Pantheon'}
+    valid_keys = {"Beginner Gym", "Forest Path", "If my 'driveway' almost did you in...", "Azure Caverns", "Cassette Cliffs", "Soap", "Loopy Lagoon", "Over the City", "Troposphere", "Switchtube Vista", "Potential for Anything", "A Gift From the Stars", "Collapsing Skyline", "Strawberry Orchard", "Midnight Spire", "paint", "Seeing is Believing", "Dropzle", "Rose Garden", "Treehive", "The Squeeze", "Coresaken City", "Blueberry Bay",
+                  "Intermediate Gym", "Sleeping Under Stars", "Square the Circle", "Frosted Fragments", "Deep Blue", "Vertigo", "EAT GIRL", "Honeyzip Inc.", "Temple of a Thousand Skies", "In Filtration", "Supernautica", "Fifth Dimension", "Midnight Monsoon", "Low-G Botany", "The Tower", "Pufferfish Transportation Co.", "Sea of Soup", "Construction Conundrum", "Pointless Machines", "Raspberry Roots",
+                  "Advanced Gym", "Sands of Time", "Jellyfish Sanctum", "Toggle Theory", "Slime Time!", "Superstructure", "Lethal Laser Laboratory", "Starry Ruins", "The Tower (XVI)", "Starlight Station", "Tectonic Trenches", "Golden Dawn", "Dusk City", "Forest Rush", "Synapse", "Undergrowth", "Lost Woods", "Attack of the Clone", "The Lab", "Belated Valentine's Day", "Thinking With Portals", "Bee Berserk", "Java's Crypt", "Rightside-Down Cavern", "Call of the Void", "Raindrops on Roses", "Mango Mesa",
+                  "Expert Gym", "A Change in Direction", "Flying Battery", "Skyline Usurper", "Chromatic Complex", "Fortress Fall", "The Core Problem", "Psychokinetic", "Garden of Khu'tara", "Overgrown Linn", "Clockwork", "Plasma Reactor", "Narrow Hollow", "Hydroshock", "FLOATING POINT", "Storm Runner", "Summit Down-Side", "Time Trouble", "Subway Neon", "Hypnagogia", "Meaningless Contraptions", "Ethereal Ascension", "Vinculum", "Golden Alleyway", "Mosaic Garden", "System.InvalidMapException", "Lunar Pagoda", "Caper Cavortion", "Madeline: The Bubble", "Polaris", "Starfruit Supernova",
+                  "Grandmaster Gym", "Superluminary", "Belly of the Beast", "World Abyss", "Cycle Madness B-Side", "Stellar Odyssey", "74", "Shattersong", "Ivory", "summit", "Pinball Purgatory", "Cave of the Crimson Sky", "The Solar Express", "Flipside Cliffside", "Lava Layer", "kevintechspam.bin", "Nelumbo", "Drifting Deep", "Fractured Iridescence", "Passionfruit Pantheon"}
 
 
 class ExcludeDifficulties(OptionSet):
@@ -125,6 +128,7 @@ class ShuffleMaps(Choice):
     None: All maps will be at their default locations.
     MainMaps: All enabled maps will be shuffled.
     Gyms: All enabled maps and gyms will be shuffled.
+    Note: Shuffling gyms requires gym sanity on!
     """
     display_name = "Shuffle Maps"
     option_none = 0
@@ -143,6 +147,15 @@ class VanillaItemsStartingPercentage(Range):
     range_start = 0
     range_end = 100
     default = 100
+
+
+class PlaceCommonItemsEarly(DefaultOnToggle):
+    """
+    If Dash Crystals, Double Dash Crystals, Coins, or Springs are in the itempool:
+    Enabling this option places these early in the world.
+    This can reduce the chance of generation failure.
+    """
+    display_name = "Place Common Items Early"
 
 
 class LogicDifficulty(Choice):
@@ -249,6 +262,7 @@ class StrawberryJamOptions(PerGameCommonOptions):
 
     # SJ Item Locations
     vanilla_items_starting_percentage: VanillaItemsStartingPercentage
+    place_common_items_early: PlaceCommonItemsEarly
     logic_difficulty: LogicDifficulty
     collect_on_heartside_complete: CollectOnHeartsideComplete
     cat_sanity: CatSanity
@@ -268,7 +282,7 @@ option_groups = [
     ),
     OptionGroup(
         "Entities and Locations",
-        [VanillaItemsStartingPercentage, LogicDifficulty, CollectOnHeartsideComplete, CatSanity, GymSanity, SilverSanity, GoldenSanity]
+        [VanillaItemsStartingPercentage, PlaceCommonItemsEarly, LogicDifficulty, CollectOnHeartsideComplete, CatSanity, GymSanity, SilverSanity, GoldenSanity]
     ),
 ]
 
@@ -290,28 +304,29 @@ class OptionsHelper:
         Also, worth nothing that maybe some of these checks can move to set_enabled_maps.
         I chose against that for now for organization.
         """
-        options = world.options
-        map_data = world.full_map_data
+        map_data: "Maps" = world.full_map_data
 
         succeeded = True
         # check heartsides
         if len(map_data.enabled_heartsides) < 1 and (
-                options.goal_condition.value == options.goal_condition.option_all_heartsides or
-                options.goal_condition.value == options.goal_condition.option_heartside):
-            raise OptionError("No enabled heartsides found. The goal set requires at least one enabled heartside.")
-
-        # check if there are enough enabled maps
-        if len(map_data.enabled_maps) < 10:
-            raise OptionError("Not enough enabled maps found. You need at least 10 usually to play.")
+                world.options.goal_condition.value == world.options.goal_condition.option_all_heartsides or
+                world.options.goal_condition.value == world.options.goal_condition.option_heartside):
+            raise OptionError("No enabled heartsides found. The goal in this yaml requires at least one enabled heartside.")
 
         # check if goal heartside is enabled
-        if options.goal_condition.value == options.goal_condition.option_heartside:
-            goal_name = OptionsHelper.option_to_heartside[options.goal_heartside.value]
-            if goal_name in options.exclude_maps.value:
-                raise OptionError("Goal heartside found in veto list. Fix your yaml.")
-            if goal_name not in world.full_map_data.enabled_heartsides:
-                raise OptionError("Goal heartside not enabled. This could be because you excluded a difficulty in that lobby. "
-                                  "Fix your yaml, please.")
+        if world.options.goal_condition.value == world.options.goal_condition.option_heartside:
+            goal_name = OptionsHelper.option_to_heartside[world.options.goal_heartside.value]
+            if goal_name in world.options.exclude_maps.value or goal_name not in world.full_map_data.enabled_heartsides:
+
+                lobby_name = map_data.convert(goal_name, map_data.HEARTSIDES, map_data.LOBBIES)
+                if len(map_data.get_enabled_maps_of_lobby(lobby_name)) >= 1:
+                    logging.warning(f"Strawberry Jam: Goal heartside {goal_name} is in map exclusions, but the lobby has a map in it. "
+                                    "Enabling the heartside. You should warn the player and ask if they want to fix their yaml...")
+                    map_data.enabled_maps[goal_name] = map_data.map_data[goal_name]
+                    map_data.enabled_heartsides[goal_name] = map_data.map_data[goal_name]
+                else:
+                    raise OptionError("Goal heartside not enabled. This could be because you excluded a difficulty in that lobby. "
+                                      "Please Fix your yaml.")
 
         # check if excluded maps make up an entire difficulty and exclude it.
         enabled_difficulties = {i.difficulty for i in map_data.enabled_maps.values()}
@@ -324,7 +339,7 @@ class OptionsHelper:
             for difficulty_color, difficulty_int in map_data.DIFFICULTY_COLOR_TO_INT:
                 if difficulty_int not in map_vetoed_difficulties:
                     continue
-                options.exclude_difficulties.value.add(difficulty_color)
+                world.options.exclude_difficulties.value.add(difficulty_color)
 
         # check if excluded difficulties make up an entire lobby and exclude it.
         enabled_lobbies = set(map_data.DIFFICULTY_TO_LOBBY[difficulty] for difficulty in map_data.enabled_difficulties)
@@ -334,14 +349,45 @@ class OptionsHelper:
             logging.warning(f"Strawberry Jam: Difficulty exclusions include all difficulties of lobby(ies) {difficulty_vetoed_lobbies}. "
                             "Setting enabled lobbies to include those lobbies...")
             for lobby in difficulty_vetoed_lobbies:
-                options.lobbies.value.discard(lobby)
+                world.options.lobbies.value.discard(lobby)
+
+        # check if all gyms are disabled when gymsanity is active or mapshuffle gym is on
+        active_gyms = {i for i in map_data.enabled_maps.values() if i.gym}
+        if world.options.shuffle_maps.value >= world.options.shuffle_maps.option_gyms and len(active_gyms) == 0:
+            succeeded = False
+            logging.warning(f"Strawberry Jam: Map exclusions include all gyms, but shuffle gyms is turned on. "
+                            "Setting shuffle maps to main maps...")
+            world.options.shuffle_maps.value = world.options.shuffle_maps.option_main_maps
+
+        if world.options.gym_sanity.value == 1 and len(active_gyms) == 0:
+            succeeded = False
+            logging.warning(f"Strawberry Jam: Map exclusions include all gyms, but gymsanity is turned on. "
+                            "Setting gymsanity to false...")
+            world.options.gym_sanity.value = 0
+
+        # theres an obscure interaction that happens when gymsanity is off, randomize required hearts is off,
+        # and shuffle maps is on gyms, and there are active gyms and 2 gyms randomize into the same lobby.
+        # i will force gymsanity on if gym shuffle is on and randomize required hearts is off.
+        if (world.options.gym_sanity.value == 0 and world.options.shuffle_maps.value >= world.options.shuffle_maps.option_gyms and
+            not world.options.randomize_required_hearts.value):
+            if len(active_gyms) == 0:
+                raise OptionError(f"So. you put gym sanity off, or it was forced off by your settings. "
+                                  f"Then, you put shuffle maps to gyms. and set randomize hearts local. "
+                                  f"And also you excluded every gym. "
+                                  f"Fix yourself, and then please fix your yaml. ")
+
+            logging.warning(f"Strawberry Jam: Gym sanity off, shuffle maps on gyms, randomize required hearts off. "
+                            f"This would cause an error when trying to add a heart to a gym location. "
+                            "Forcing gymsanity to true... "
+                            "YOU SHOULD TELL THE PLAYER ABOUT THIS, ask if they want to fix the yaml.")
+            world.options.gym_sanity.value = 1
 
         # check required hearts percent to make sure that logic doesnt expect more hearts than exist.
-        if options.required_heart_percentage.value > 100 and not options.randomize_required_hearts.value:
+        if world.options.required_heart_percentage.value > 100 and not world.options.randomize_required_hearts.value:
             logging.warning(
                 "Strawberry Jam: Required Heart Percentage set above 100 without randomizing required hearts. "
                 "Setting required hearts percentage to 100...")
-            options.required_heart_percentage.value = 100
+            world.options.required_heart_percentage.value = 100
 
         return succeeded
 
