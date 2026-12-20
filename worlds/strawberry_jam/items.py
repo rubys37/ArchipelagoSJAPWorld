@@ -3,6 +3,7 @@ from __future__ import annotations
 import math
 from typing import TYPE_CHECKING
 from BaseClasses import Item, ItemClassification
+from Options import OptionError
 from .data.itemdata import item_table, SJItemData
 
 
@@ -40,7 +41,7 @@ def create_item_with_correct_classification(world: "StrawberryJamWorld", name: s
     return StrawberryJamItem(name, item_data.classification, item_data.world_id, world.player)
 
 
-def create_all_items(world: "StrawberryJamWorld") -> None:
+def create_all_items(world: "StrawberryJamWorld") -> dict[str, SJItemData]:
     itempool: list[StrawberryJamItem | Item] = []
     added_items: list[SJItemData] = []
 
@@ -86,40 +87,53 @@ def create_all_items(world: "StrawberryJamWorld") -> None:
         itempool.append(mw_item)
 
 
+    # i think an error here is caused by items being in a random order in this list. fix the order.
+    itempool.sort(key=lambda item: item.code)
     # we want to push a certain amount of vanilla items, rounding up.
-    # get StrawberryJamItem instead of ItemData
     precollection_items = [i for i in itempool if item_table[i.name].vanilla]
+
     percent_vanilla = world.options.vanilla_items_starting_percentage.value / 100
     vanilla_items_to_push = math.ceil(percent_vanilla * len(precollection_items))
-    for i in range(vanilla_items_to_push):
+    for _ in range(vanilla_items_to_push):
         item = world.random.choice(precollection_items)
         precollection_items.remove(item)
-        world.push_precollected(item)
         itempool.remove(item)
+        world.push_precollected(item)
 
 
     # creating filler and adding to itempool
     number_of_items = len(itempool)
     number_of_unfilled_locations = len(world.multiworld.get_unfilled_locations(world.player))
-    # TODO - fix bug. on not randomize_required_hearts, generates too much filler.
     needed_number_of_filler_items = number_of_unfilled_locations - number_of_items
+    if not world.options.randomize_required_hearts:
+        needed_number_of_filler_items -= len(get_locations_for_heart_placement(world))
+
+    if needed_number_of_filler_items < 0:
+        raise OptionError(f"Too many items are needed for logic without enough locations to place at.\n"
+                          f"Number of items required for logic: {len(itempool)}.\n"
+                          f"Number of locations available to fill: {needed_number_of_filler_items + len(itempool)}")
     itempool += [world.create_filler() for _ in range(needed_number_of_filler_items)]
 
 
     # add itempool to multiworld
     world.multiworld.itempool += itempool
 
-
-    world.added_mw_items = {i for i in itempool if type(i) is StrawberryJamItem}
-    world.added_items = {i.name: i for i in added_items}
+    return {i.name: i for i in added_items}
 
 
-def add_hearts_to_map_clears(world: StrawberryJamWorld) -> None:
+def set_early_items(world: StrawberryJamWorld) -> None:
+    early_items = ["Dash Crystals", "Double Dash Crystals", "Coins", "Springs"]
+    for item in early_items:
+        if item_table[item] in world.added_items.keys():
+            world.multiworld.early_items[world.player][item] = 1
+
+
+def get_locations_for_heart_placement(world: StrawberryJamWorld) -> list[SJLocationData]:
     ignored_map_clears = [
         "Prologue",
     ]
     ignored_map_clears.extend(Maps.HEARTSIDES)
-    clears = []
+    clears = list()
 
     # if 2 gyms are randomized into the same lobby, there absolutely needs to be a heart at one of those gyms.
     # so we just add a heart at a random gym location to avoid this.
@@ -128,13 +142,16 @@ def add_hearts_to_map_clears(world: StrawberryJamWorld) -> None:
         gym_maps_to_locations: dict[str, list[SJLocationData]] = {i.name: list() for i in world.full_map_data.enabled_maps.values() if i.gym}
         for gym_location in gyms:
             gym_maps_to_locations[gym_location.map_name].append(gym_location)
-        clears.extend([world.random.choice(location_list) for location_list in gym_maps_to_locations.values()])
+        clears.extend([world.random.choice(gym_location_list) for gym_location_list in gym_maps_to_locations.values()])
 
-    clears.extend([i for i in world.added_locations.values() if i.clear])
+    clears.extend([i for i in world.added_locations.values() if i.clear and i.map_name not in ignored_map_clears])
+    return clears
+
+
+def add_hearts_to_map_clears(world: StrawberryJamWorld) -> None:
+    clears = get_locations_for_heart_placement(world)
     for location in clears:
         region_name = location.map_name
-        if region_name in ignored_map_clears:
-            continue
         region = world.get_region(region_name)
         entrance = region.entrances[0]
         connected_lobby_region = entrance.parent_region
@@ -143,8 +160,8 @@ def add_hearts_to_map_clears(world: StrawberryJamWorld) -> None:
         mw_location.place_locked_item(world.create_item(heart_name))
 
 
-def get_unrandomized_mw_items(added_mw_items: set[StrawberryJamItem]) -> set[int]:
+def get_unrandomized_mw_items(added_mw_items: set[SJItemData]) -> set[int]:
     interactables = {item_data.world_id for item_data in item_table.values() if item_data.world_id < 1000}
-    added_interactables = {item.code for item in added_mw_items if item.code and item.code < 1000}
+    added_interactables = {item.world_id for item in added_mw_items if item.world_id and item.world_id < 1000}
     unrandomized_interactables = interactables - added_interactables
     return unrandomized_interactables
