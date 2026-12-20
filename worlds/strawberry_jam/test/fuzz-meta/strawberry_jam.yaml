@@ -1,0 +1,37 @@
+Strawberry Jam:
+  fuzz_constraints:
+    - option: goal_heartside
+      if_value: blueberry_bay
+      then_exclude:
+        exclude_maps: [ Blueberry Bay ]
+        exclude_difficulties: [ Beginner Green, Beginner Yellow, Beginner Red]
+      then_include:
+        lobbies: [ Beginner Lobby ]
+    - option: goal_heartside
+      if_value: raspberry_roots
+      then_exclude:
+        exclude_maps: [ Raspberry Roots ]
+        exclude_difficulties: [ Intermediate Green, Intermediate Yellow, Intermediate Red]
+      then_include:
+        lobbies: [ Intermediate Lobby ]
+    - option: goal_heartside
+      if_value: mango_mesa
+      then_exclude:
+        exclude_maps: [ Mango Mesa ]
+        exclude_difficulties: [ Advanced Green, Advanced Yellow, Advanced Red]
+      then_include:
+        lobbies: [ Advanced Lobby ]
+    - option: goal_heartside
+      if_value: starfruit_supernova
+      then_exclude:
+        exclude_maps: [ Starfruit Supernova ]
+        exclude_difficulties: [ Expert Green, Expert Yellow, Expert Red]
+      then_include:
+        lobbies: [ Expert Lobby ]
+    - option: goal_heartside
+      if_value: passionfruit_pantheon
+      then_exclude:
+        exclude_maps: [ Passionfruit Pantheon ]
+        exclude_difficulties: [ Grandmaster Green, Grandmaster Yellow, Grandmaster Red, Grandmaster Cracked Red]
+      then_include:
+        lobbies: [ Grandmaster Lobby ]
