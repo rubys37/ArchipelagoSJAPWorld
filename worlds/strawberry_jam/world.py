@@ -150,7 +150,7 @@ class StrawberryJamWorld(World):
         slot_data: dict[str, object] = {"options": self.options.as_dict(
             "goal_condition", "goal_heartside", "required_heart_percentage", "randomize_required_hearts",
             "lobbies", "exclude_maps", "exclude_difficulties", "shuffle_maps",
-            "vanilla_items_starting_percentage", "logic_difficulty", "collect_on_heartside_complete",
+            "vanilla_items_starting_percentage", "place_common_items_early", "logic_difficulty", "collect_on_heartside_complete",
             "cat_sanity", "gym_sanity", "silver_sanity", "golden_sanity"),
             "heartside_heart_requirements": {
                 maps.Maps.HEARTSIDES.index(heartside_name) + 1: heart_number
