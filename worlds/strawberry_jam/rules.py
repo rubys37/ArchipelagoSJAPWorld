@@ -21,6 +21,7 @@ def set_all_rules(world: "StrawberryJamWorld") -> None:
 
     set_all_entrance_rules(world)
     set_basic_location_rules(world)
+    set_event_rules(world)
     set_completion_condition(world)
 
 

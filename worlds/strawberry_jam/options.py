@@ -187,7 +187,7 @@ class CatSanity(Choice):
     Standard - Nothing crazy for whatever lobbies you are playing.
     Grandmaster - Add Supernautica, Vinculum, Psychokinetic cats.
     mrrrowww - Add ALL cats!!!! Includes both Call of the Void, Summit Down-Side, and both Ivory Cats.
-    WARNING: mrrrrp is INCREDIBLY difficult. ONLY use this setting if you have gotten these cats before.
+    WARNING: mrrrowww is INCREDIBLY difficult. ONLY use this setting if you have gotten these cats before.
     """
     display_name = "Catsanity"
     option_none = 0
