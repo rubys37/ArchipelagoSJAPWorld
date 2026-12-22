@@ -15,7 +15,7 @@ if TYPE_CHECKING:
 
 
 class StrawberryJamItem(Item):
-    game = "Strawberry Jam"
+    game = "Celeste: Strawberry Jam"
 
 
 filler_items: list[SJItemData] = [i for i in item_table.values() if i.classification == ItemClassification.filler]
@@ -51,7 +51,7 @@ def create_all_items(world: "StrawberryJamWorld") -> dict[str, SJItemData]:
             logic_items.update(set(location.logic))
 
 
-    # add progression items required for logic
+    # add entity items required for logic
     for item_name in logic_items:
         item_data = item_table[item_name]
         added_items.append(item_data)
@@ -65,20 +65,29 @@ def create_all_items(world: "StrawberryJamWorld") -> dict[str, SJItemData]:
             heart_name = Maps.convert(heartside_name, Maps.HEARTSIDES, Maps.HEARTS)
             heart_item_data = item_table[heart_name]
 
-            # we need a multiplier. maybe this becomes an option at some point
-            multiplier = 1.1
-
-            available_hearts = math.ceil(required_hearts * multiplier)
+            available_hearts = required_hearts + world.options.extra_heart_items.value
             for _ in range(available_hearts):
                 added_items.append(heart_item_data)
 
 
-    # add in required progressive difficulties
-    required_difficulties = len(world.full_map_data.enabled_difficulties)
-    available_progressive_difficulties = math.ceil(required_difficulties * 1.1) # TODO: potentially change this multiplier
-    progressive_difficulty_data = item_table["Progressive Difficulty"]
-    for _ in range(available_progressive_difficulties):
-        added_items.append(progressive_difficulty_data)
+    # add in required progressive items
+    if world.options.map_progression.value == world.options.map_progression.option_progressive_difficulty:
+        required_difficulties = len(world.full_map_data.enabled_difficulties)
+        if required_difficulties != 1:
+            available_progressive_difficulties = required_difficulties + world.options.extra_progression_items.value
+            progressive_difficulty_data = item_table["Progressive Difficulty"]
+            for _ in range(available_progressive_difficulties):
+                added_items.append(progressive_difficulty_data)
+
+
+    if world.options.map_progression.value == world.options.map_progression.option_progressive_lobby:
+        required_lobbies = len(world.full_map_data.enabled_lobbies)
+        if required_lobbies != 1:
+            # when required lobbies is 1, we dont need any progressive stuff to unlock the maps of the lobby.
+            available_progressive_lobbies = required_lobbies + world.options.extra_progression_items.value
+            progressive_lobby_data = item_table["Progressive Lobby"]
+            for _ in range(available_progressive_lobbies):
+                added_items.append(progressive_lobby_data)
 
 
     # add items from added_items to itempool:
@@ -87,7 +96,7 @@ def create_all_items(world: "StrawberryJamWorld") -> dict[str, SJItemData]:
         itempool.append(mw_item)
 
 
-    # i think an error here is caused by items being in a random order in this list. fix the order.
+    # i think a determinism error here is caused by items being in a random order in this list. fix the order.
     itempool.sort(key=lambda item: item.code)
     # we want to push a certain amount of vanilla items, rounding up.
     precollection_items = [i for i in itempool if item_table[i.name].vanilla]

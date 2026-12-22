@@ -9,6 +9,7 @@ if TYPE_CHECKING:
     from .maps import Maps
 
 
+# GROUP: GOAL CONDITION
 class GoalCondition(Choice):
     """
     The goal for this slot. Options:
@@ -39,7 +40,8 @@ class GoalHeartside(Choice):
 class RequiredHeartsPercentage(Range):
     """
     Specify the percentage of hearts needed to unlock the heartside.
-    Setting this above 100 requires you to have "randomize required hearts" enabled.
+    Setting this above 100 requires you to have "randomize required hearts" enabled
+    (So that extra hearts can be shuffled into the itempool).
     Beginner has 21 hearts.
     Intermediate has 18 hearts.
     Advanced has 25 hearts.
@@ -64,6 +66,7 @@ class RandomizeRequiredHearts(DefaultOnToggle):
     display_name = "Randomize Required Hearts"
 
 
+# GROUP: MAPS
 class Lobbies(OptionSet):
     """
     The lobbies that will be playable in the world. Options are:
@@ -137,6 +140,45 @@ class ShuffleMaps(Choice):
     default = option_main_maps
 
 
+# GROUP: PROGRESSION
+class MapProgression(Choice):
+    """
+    Choose the method to unlock more maps:
+    Options:
+    Progressive Difficulty: Unlock maps by unlocking their difficulty (long)
+    Progressive Lobby: Unlock maps by unlocking their lobby (medium)
+    Unlock All: Unlock all maps initially (shorter, may lead to a more overwhelming world).
+    """
+    display_name = "Map Progression"
+    option_progressive_difficulty = 0
+    option_progressive_lobby = 1
+    option_unlock_all = 2
+    default = option_progressive_difficulty
+
+
+class ExtraProgressionItems(Range):
+    """
+    Choose how many extra progressive difficulties/lobbies are in the itempool.
+    This option does nothing if map progression = "Unlock All"
+    It is recommended to keep this option at least at 1.
+    """
+    display_name = "Extra Progression Items"
+    range_start = 0
+    range_end = 10
+    default = 2
+
+
+class ExtraHeartItems(Range):
+    """
+    Choose how many extra hearts you would like in the itempool.
+    This option does nothing if "Randomize Required Hearts" is off.
+    """
+    display_name = "Extra Heart Items"
+    range_start = 0
+    range_end = 20
+    default = 10
+
+
 class VanillaItemsStartingPercentage(Range):
     """
     Choose if you want to start with a certain percentage of vanilla items.
@@ -158,6 +200,7 @@ class PlaceCommonItemsEarly(DefaultOnToggle):
     display_name = "Place Common Items Early"
 
 
+# GROUP: LOCATIONS
 class LogicDifficulty(Choice):
     """
     The difficulty of logic you want to enable:
@@ -260,9 +303,14 @@ class StrawberryJamOptions(PerGameCommonOptions):
     exclude_difficulties: ExcludeDifficulties
     shuffle_maps: ShuffleMaps
 
-    # SJ Item Locations
+    # Progression
+    map_progression: MapProgression
+    extra_progression_items: ExtraProgressionItems
+    extra_heart_items: ExtraHeartItems
     vanilla_items_starting_percentage: VanillaItemsStartingPercentage
     place_common_items_early: PlaceCommonItemsEarly
+
+    # Locations
     logic_difficulty: LogicDifficulty
     collect_on_heartside_complete: CollectOnHeartsideComplete
     cat_sanity: CatSanity
@@ -281,8 +329,12 @@ option_groups = [
         [Lobbies, ExcludeMaps, ExcludeDifficulties, ShuffleMaps],
     ),
     OptionGroup(
-        "Entities and Locations",
-        [VanillaItemsStartingPercentage, PlaceCommonItemsEarly, LogicDifficulty, CollectOnHeartsideComplete, CatSanity, GymSanity, SilverSanity, GoldenSanity]
+        "Progression",
+        [MapProgression, ExtraProgressionItems, ExtraHeartItems, VanillaItemsStartingPercentage, PlaceCommonItemsEarly]
+    ),
+    OptionGroup(
+        "Locations",
+        [LogicDifficulty, CollectOnHeartsideComplete, CatSanity, GymSanity, SilverSanity, GoldenSanity]
     ),
 ]
 

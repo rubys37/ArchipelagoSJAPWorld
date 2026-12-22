@@ -143,7 +143,7 @@ class Maps:
     def enabled_lobbies(self) -> dict[str, MapData]:
         if len(self._enabled_lobbies) == 0:
             sorted_list = [i for i in self._enabled_lobbies_set]
-            sorted_list.sort(key=lambda map_data_k: map_data_k.name)
+            sorted_list.sort(key=lambda map_data_k: map_data_k.difficulty)
             self._enabled_lobbies = {i.name: i for i in sorted_list}
         return self._enabled_lobbies
 
@@ -153,7 +153,7 @@ class Maps:
     def enabled_heartsides(self) -> dict[str, MapData]:
         if len(self._enabled_heartsides) == 0:
             sorted_list = [i for i in self._enabled_heartsides_set]
-            sorted_list.sort(key=lambda map_data_k: map_data_k.name)
+            sorted_list.sort(key=lambda map_data_k: map_data_k.difficulty)
             self._enabled_heartsides = {i.name: i for i in sorted_list}
         return self._enabled_heartsides
 

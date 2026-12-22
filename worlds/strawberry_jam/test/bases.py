@@ -4,6 +4,6 @@ from ..world import StrawberryJamWorld
 
 
 class StrawberryJamTestBase(WorldTestBase):
-    game = "Strawberry Jam"
+    game = "Celeste: Strawberry Jam"
     world: StrawberryJamWorld
 

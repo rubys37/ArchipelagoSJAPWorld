@@ -5,5 +5,5 @@ from .options import option_groups
 
 
 class StrawberryJamWebWorld(WebWorld):
-    game = "Strawberry Jam"
+    game = "Celeste: Strawberry Jam"
     option_groups = option_groups

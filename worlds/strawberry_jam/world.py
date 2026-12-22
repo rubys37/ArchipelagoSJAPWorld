@@ -22,9 +22,8 @@ class StrawberryJamWorld(World):
     Strawberry Jam is a mod for the game Celeste, featuring 5 lobbies and 116 custom maps.
     """
 
-    game = "Strawberry Jam"
+    game = "Celeste: Strawberry Jam"
     web = webworld.StrawberryJamWebWorld()
-
 
     options_dataclass = strawberry_jam_options.StrawberryJamOptions
     options: strawberry_jam_options.StrawberryJamOptions
@@ -38,7 +37,7 @@ class StrawberryJamWorld(World):
     origin_region_name = "Prologue"
 
 
-    full_map_data = maps.Maps()
+    full_map_data: maps.Maps = maps.Maps()
     map_entrance_data: dict["MapData", "MapEntranceData"]
     required_hearts_dict: dict[str, int]
     added_items: dict[str, "SJItemData"]
@@ -56,7 +55,6 @@ class StrawberryJamWorld(World):
 
     def __init__(self, multiworld: "MultiWorld", player: int):
         super(StrawberryJamWorld, self).__init__(multiworld, player)
-        self.full_map_data = None
         self.map_entrance_data = dict()
         self.required_hearts_dict = dict()
         self.added_items = dict()
@@ -150,7 +148,8 @@ class StrawberryJamWorld(World):
         slot_data: dict[str, object] = {"options": self.options.as_dict(
             "goal_condition", "goal_heartside", "required_heart_percentage", "randomize_required_hearts",
             "lobbies", "exclude_maps", "exclude_difficulties", "shuffle_maps",
-            "vanilla_items_starting_percentage", "place_common_items_early", "logic_difficulty", "collect_on_heartside_complete",
+            "vanilla_items_starting_percentage", "place_common_items_early", "map_progression", "extra_progression_items", "extra_heart_items",
+            "logic_difficulty", "collect_on_heartside_complete",
             "cat_sanity", "gym_sanity", "silver_sanity", "golden_sanity"),
             "heartside_heart_requirements": {
                 maps.Maps.HEARTSIDES.index(heartside_name) + 1: heart_number

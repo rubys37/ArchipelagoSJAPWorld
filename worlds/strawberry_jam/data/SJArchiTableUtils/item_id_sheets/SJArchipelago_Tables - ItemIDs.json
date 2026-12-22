@@ -782,9 +782,18 @@
       "Heart": true,
       "Filler": false
    },
+   "Progressive Lobby": {
+      "Item Name": "Progressive Lobby",
+      "APWorld ID": 1006,
+      "classification": "Progression",
+      "Vanilla": false,
+      "Modded": false,
+      "Heart": true,
+      "Filler": false
+   },
    "Strawberry": {
       "Item Name": "Strawberry",
-      "APWorld ID": 1006,
+      "APWorld ID": 1007,
       "classification": "Progression",
       "Vanilla": false,
       "Modded": false,

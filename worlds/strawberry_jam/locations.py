@@ -17,7 +17,7 @@ def get_location_groups() -> dict[str, set[str]]:
 
 
 class StrawberryJamLocation(Location):
-    game = "Strawberry Jam"
+    game = "Celeste: Strawberry Jam"
 
     @classmethod
     def from_location_data(cls, location_data: SJLocationData, player: int, region: Optional[Region]) -> "StrawberryJamLocation":

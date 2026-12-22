@@ -48,14 +48,25 @@ def set_required_hearts(world: "StrawberryJamWorld") -> dict[str, int]:
 def set_all_entrance_rules(world: "StrawberryJamWorld") -> None:
     for map_data, entrance_data in world.map_entrance_data.items():
         if map_data.main_map or map_data.gym:
-            # get required progressive difficulties, which is the index of difficulty in the enabled difficulties
-            difficulty = map_data.difficulty
-            difficulty_index = world.full_map_data.enabled_difficulties.index(difficulty)
-            if difficulty_index != 0:
-                entrance_in = entrance_data.entrance_in
-                has_required_difficulty = Has("Progressive Difficulty", count=difficulty_index)
-                world.set_rule(entrance_in, has_required_difficulty)
-            continue
+            if world.options.map_progression.value == world.options.map_progression.option_unlock_all:
+                # progressive unlocks should only be used if maps are locked at all.
+                continue
+            if world.options.map_progression.value == world.options.map_progression.option_progressive_difficulty:
+                # get required progressive difficulties, which is the index of difficulty in the enabled difficulties
+                difficulty = map_data.difficulty
+                difficulty_index = world.full_map_data.enabled_difficulties.index(difficulty)
+                if difficulty_index != 0:
+                    entrance_in = entrance_data.entrance_in
+                    has_required_difficulty = Has("Progressive Difficulty", count=difficulty_index)
+                    world.set_rule(entrance_in, has_required_difficulty)
+                continue
+            if world.options.map_progression.value == world.options.map_progression.option_progressive_lobby:
+                connecting_lobby = map_data.connecting_lobby
+                lobby_index = list(world.full_map_data.enabled_lobbies).index(connecting_lobby)
+                if lobby_index != 0:
+                    entrance_in = entrance_data.entrance_in
+                    has_required_lobby = Has("Progressive Lobby", count=lobby_index)
+                    world.set_rule(entrance_in, has_required_lobby)
 
         if map_data.heartside:
             # get adjusted required hearts
