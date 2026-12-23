@@ -168,7 +168,8 @@
       "Logic": [
          "Cassette Blocks",
          "Double Dash Crystals",
-         "Coins"
+         "Coins",
+         "Traffic Blocks"
       ]
    },
    "StrawberryJam2021/1-Beginner/Ceph=^.^=10:761": {
@@ -187,7 +188,8 @@
          "Double Dash Crystals",
          "Coins",
          "Springs",
-         "Dash Crystals"
+         "Dash Crystals",
+         "Traffic Blocks"
       ]
    },
    "StrawberryJam2021/1-Beginner/Circumplex=^.^=04b:3286": {
@@ -2360,7 +2362,8 @@
          "Traffic Blocks",
          "Move Blocks",
          "Swap Blocks",
-         "Coins"
+         "Coins",
+         "Moving Platforms"
       ]
    },
    "StrawberryJam2021/3-Advanced/Jolly=^.^=a-berry:4332": {
@@ -2439,7 +2442,8 @@
          "Jellyfish",
          "Pufferfish",
          "Double Dash Crystals",
-         "Core Blocks"
+         "Core Blocks",
+         "Core Conveyors"
       ]
    },
    "StrawberryJam2021/3-Advanced/Julia=^.^=Berry 1:895": {
@@ -2459,7 +2463,8 @@
          "Jellyfish",
          "Pufferfish",
          "Double Dash Crystals",
-         "Core Blocks"
+         "Core Blocks",
+         "Core Conveyors"
       ]
    },
    "StrawberryJam2021/3-Advanced/Maladroit=^.^=A2_v2:3574": {
@@ -6408,7 +6413,8 @@
          "Swap Blocks",
          "Coins",
          "Springs",
-         "Double Dash Crystals"
+         "Double Dash Crystals",
+         "Moving Platforms"
       ]
    },
    "StrawberryJam2021/3-Advanced/Indecx=^.^=1:1643": {
@@ -9325,7 +9331,8 @@
          "Swap Blocks",
          "Coins",
          "Springs",
-         "Double Dash Crystals"
+         "Double Dash Crystals",
+         "Moving Platforms"
       ]
    },
    "StrawberryJam2021/3-Advanced/Indecx=^.^=complete": {
