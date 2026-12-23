@@ -25,8 +25,8 @@ class GoalCondition(Choice):
 class GoalHeartside(Choice):
     """
     Specify the goal heartside.
-    Only affects anything if you have goal condition set to 'Heartside'.
-    Heartsides are disabled for any lobby that you have excluded a difficulty from.
+    Only affects generation if goal condition is set to 'Heartside'.
+    Heartsides are disabled for any lobby that have excluded a difficulty from them.
     """
     display_name = "Goal Heartside"
     option_blueberry_bay = 0
@@ -58,9 +58,9 @@ class RequiredHeartsPercentage(Range):
 class RandomizeRequiredHearts(DefaultOnToggle):
     """
     Randomize heart items required to unlock heartsides into the item pool.
-    If disabled, all required hearts will be at map clears.
+    If disabled, all required hearts will be at their map clears.
     For example, disabling means that expert hearts will be given for expert map clears.
-    If shuffle maps is on, maps that *connect to* expert lobby will have expert hearts.
+    If shuffle maps is on, maps that *connect to* expert lobby will have expert hearts, (ex).
     If shuffle maps including gyms is on, then one of the gym locations will have a heart for every enabled gym.
     """
     display_name = "Randomize Required Hearts"
@@ -160,11 +160,12 @@ class ExtraProgressionItems(Range):
     """
     Choose how many extra progressive difficulties/lobbies are in the itempool.
     This option does nothing if map progression = "Unlock All"
+    You should keep this number at 1 or 2 if playing with map progression set to lobby.
     It is recommended to keep this option at least at 1.
     """
     display_name = "Extra Progression Items"
     range_start = 0
-    range_end = 10
+    range_end = 5
     default = 2
 
 
@@ -209,6 +210,8 @@ class LogicDifficulty(Choice):
     Grandmaster (planned): Movement up to grandmaster difficulty is in logic.
     Insane (planned): Movement beyond grandmaster difficulty is in logic.
     Assist Mode (planned): Movement requiring assist mode is in logic.
+    Note: Intended is the only logic difficulty currently implemented.
+    This will be changed in future updates.
     """
     display_name = "Logic Difficulty"
     option_intended = 0
@@ -217,7 +220,7 @@ class LogicDifficulty(Choice):
 
 class CollectOnHeartsideComplete(DefaultOnToggle):
     """
-    When you complete the heartside for a lobby, all location checks in the lobby will be sent out.
+    When completing the heartside for a lobby with this option, all location checks in the lobby will be sent out.
     Note: if shuffle maps is on, this completes locations randomized to be in the corresponding lobby.
     This interaction is not considered in logic (Due to APWorld Restrictions).
     """
@@ -226,7 +229,7 @@ class CollectOnHeartsideComplete(DefaultOnToggle):
 
 class CatSanity(Choice):
     """
-    The difficulty of cats that you would like to include as location checks. Options are:
+    The difficulty of cats included as location checks. Options are:
     Standard - Nothing crazy for whatever lobbies you are playing.
     Grandmaster - Add Supernautica, Vinculum, Psychokinetic cats.
     mrrrowww - Add ALL cats!!!! Includes both Call of the Void, Summit Down-Side, and both Ivory Cats.
@@ -242,7 +245,7 @@ class CatSanity(Choice):
 
 class GymSanity(DefaultOnToggle):
     """
-    Whether to enable gym locations for enabled lobbies.
+    Enables gym locations for enabled lobbies.
     """
     display_name = "Gymsanity"
 
